@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 동네 탐험대</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/home">🏘️ 우리 동네 탐험대</a>
+  <nav id="mainNav" aria-label="수업 선택">
+    <a href="#/home" data-nav="home">처음</a>
+    <a href="#/1/1" data-nav="1">수업 1 · 뉴스로 찾는 우리 동네 문제</a>
+    <a href="#/2/1" data-nav="2">수업 2 · 10년 뒤 우리 동네</a>
+  </nav>
+  <span id="who" class="who"></span>
+</header>
+<ol id="steps" class="steps" aria-label="수업 단계"></ol>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/wordcloud2.js"></script>
+<script src="lib/chart.umd.min.js"></script>
+<script src="js/text.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/lesson1.js"></script>
+<script src="js/lesson2.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

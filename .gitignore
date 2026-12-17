@@ -1,0 +1,6 @@
+node_modules/
+.firebase/
+*.local
+.env*
+.claude/settings.local.json
+firebase-debug.log
