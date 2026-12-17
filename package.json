@@ -1,0 +1,10 @@
+{
+  "name": "our-region",
+  "version": "1.0.0",
+  "private": true,
+  "description": "우리 동네 탐험대 - 초등 사회·AI융합 수업 웹앱",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": "22.x" },
+  "dependencies": { "@anthropic-ai/sdk": "^0.70.0" }
+}

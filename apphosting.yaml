@@ -1,0 +1,24 @@
+# Firebase App Hosting 설정
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 3
+  concurrency: 40
+
+env:
+  # 키와 수업 코드는 코드에 넣지 않고 Secret Manager 에서 불러옵니다.
+  #   firebase apphosting:secrets:set ANTHROPIC_API_KEY
+  #   firebase apphosting:secrets:set CLASS_CODE
+  - variable: ANTHROPIC_API_KEY
+    secret: ANTHROPIC_API_KEY
+    availability:
+      - RUNTIME
+  - variable: CLASS_CODE
+    secret: CLASS_CODE
+    availability:
+      - RUNTIME
+  - variable: CLAUDE_MODEL
+    value: claude-haiku-5-5
+    availability:
+      - RUNTIME
