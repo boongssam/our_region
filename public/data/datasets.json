@@ -1,75 +1,7 @@
 {
-  "sample": true,
-  "note": "지금 들어 있는 숫자는 수업 화면을 시험하기 위한 가짜 예시입니다. 실제 자료(CSV)로 바꾸기 전에는 수업에 쓰지 마세요.",
+  "sample": false,
+  "note": "",
   "datasets": [
-    {
-      "category": "🏫 우리 학교",
-      "id": "students",
-      "title": "우리 학교(하남중앙초) 학생 수",
-      "icon": "🏫",
-      "unit": "명",
-      "file": "students.csv",
-      "source": "학교알리미",
-      "about": "우리 학교에 다니는 학생이 해마다 몇 명인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🚨 안전",
-      "id": "kid_accident",
-      "title": "광산구 어린이 교통사고 건수",
-      "icon": "🚸",
-      "unit": "건",
-      "file": "kid_accident.csv",
-      "source": "교통사고분석시스템 TAAS (도로교통공단, 광산구)",
-      "about": "12세 이하 어린이 교통사고가 해마다 몇 건인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🚨 안전",
-      "id": "fire",
-      "title": "광산구 화재 발생 건수",
-      "icon": "🔥",
-      "unit": "건",
-      "file": "fire.csv",
-      "source": "국가화재통계 (소방청, 광산구)",
-      "about": "불이 난 일이 해마다 몇 번인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🚗 우리 지역 생활",
-      "id": "cars",
-      "title": "광산구 등록된 자동차 수",
-      "icon": "🚗",
-      "unit": "대",
-      "file": "cars.csv",
-      "source": "자동차등록현황보고 (국토교통부, KOSIS) · 해마다 12월 기준",
-      "about": "우리 구에 등록된 자동차가 해마다 몇 대인지 알 수 있어요.",
-      "decimals": 0,
-      "real": true
-    },
-    {
-      "category": "🌡️ 날씨와 환경",
-      "id": "temp",
-      "title": "1년 평균 기온",
-      "icon": "🌡️",
-      "unit": "℃",
-      "file": "temp.csv",
-      "source": "기상자료개방포털 (기상청, 광주 관측소)",
-      "about": "해마다 평균 기온이 얼마나 달라졌는지 알 수 있어요.",
-      "decimals": 1
-    },
-    {
-      "category": "🌡️ 날씨와 환경",
-      "id": "pm25",
-      "title": "광산구 1월 초미세먼지 평균",
-      "icon": "😷",
-      "unit": "㎍/㎥",
-      "file": "pm25.csv",
-      "source": "에어코리아 (한국환경공단) · 해마다 1월 일평균의 평균",
-      "about": "추운 1월에 공기 속 초미세먼지가 얼마나 되는지 해마다 알 수 있어요. (1년 평균이 아니라 1월만 계산했어요.)",
-      "decimals": 1,
-      "real": true
-    },
     {
       "category": "🌏 함께 사는 이웃",
       "id": "foreign",
@@ -107,6 +39,18 @@
       "real": true
     },
     {
+      "category": "🚗 우리 지역 생활",
+      "id": "cars",
+      "title": "광산구 등록된 자동차 수",
+      "icon": "🚗",
+      "unit": "대",
+      "file": "cars.csv",
+      "source": "자동차등록현황보고 (국토교통부, KOSIS) · 해마다 12월 기준",
+      "about": "우리 구에 등록된 자동차가 해마다 몇 대인지 알 수 있어요.",
+      "decimals": 0,
+      "real": true
+    },
+    {
       "category": "🌳 환경",
       "id": "waste",
       "title": "광산구 하루 쓰레기(생활폐기물) 발생량",
@@ -115,6 +59,18 @@
       "file": "waste.csv",
       "source": "광주광역시 광산구 기본통계 (광산구청, KOSIS) · 생활계 폐기물 하루 발생량",
       "about": "우리 집과 가게에서 나온 쓰레기가 하루에 몇 톤인지 해마다 알 수 있어요.",
+      "decimals": 1,
+      "real": true
+    },
+    {
+      "category": "🌳 환경",
+      "id": "pm25",
+      "title": "광산구 1월 초미세먼지 평균",
+      "icon": "😷",
+      "unit": "㎍/㎥",
+      "file": "pm25.csv",
+      "source": "에어코리아 (한국환경공단) · 해마다 1월 일평균의 평균",
+      "about": "추운 1월에 공기 속 초미세먼지가 얼마나 되는지 해마다 알 수 있어요. (1년 평균이 아니라 1월만 계산했어요.)",
       "decimals": 1,
       "real": true
     }
