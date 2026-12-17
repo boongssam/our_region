@@ -237,7 +237,7 @@ function step5(v){
   async function turn(){
     send.disabled=inp.disabled=true; const w=addMsg("ai","생각 중…");
     try{ const r=await AI.ask(S.chat, ctxText()); S.chat.push({role:"model",text:r}); w.textContent=r; }
-    catch(e){ console.error(e); w.textContent = e.code==="bad_code" ? "수업 코드가 맞지 않아요. ① 단계에서 선생님이 알려 준 코드를 다시 확인해 주세요." : "앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?"; S.chat.pop(); }
+    catch(e){ console.error(e); w.textContent = e.code==="bad_code" ? "수업 코드가 맞지 않아요. ① 단계에서 선생님이 알려 준 코드를 다시 확인해 주세요." : "앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?" + (/debug=1/.test(location.search) && e.detail ? "\n[오류 정보] " + e.detail : ""); S.chat.pop(); }
     send.disabled=inp.disabled=false; inp.focus();
   }
   function selectArticle(a){

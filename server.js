@@ -47,7 +47,12 @@ async function chat(req, res) {
   const messages = m.map(x => ({ role: x.role === "assistant" ? "assistant" : "user", content: String(x.text || "").slice(0, MAX_CHARS) }));
   if (messages[0].role !== "user" || messages.some(x => !x.content)) return send(res, 400, { error: "bad_messages" });
   try { send(res, 200, { text: await callClaude({ context: b.context, messages, json: !!b.json }) }); }
-  catch (e) { console.error("claude error:", e && e.message); send(res, 502, { error: "ai_failed" }); }
+  catch (e) {
+    const type = e && e.error && e.error.error && e.error.error.type;
+    console.error("claude error:", e && e.status, type, e && e.message);
+    // 비밀 값은 들어 있지 않은 오류 종류만 알려 줌 (화면에는 ?debug=1 일 때만 표시)
+    send(res, 502, { error: "ai_failed", detail: [e && e.status, type, String((e && e.message) || "").slice(0, 160)].filter(Boolean).join(" · ") });
+  }
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };

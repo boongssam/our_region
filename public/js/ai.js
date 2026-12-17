@@ -27,7 +27,7 @@ const AI = (() => {
         messages: history.map(m => ({ role: m.role === "model" ? "assistant" : "user", text: m.text })) }),
     });
     if (r.status === 401) throw Object.assign(new Error("bad_code"), { code: "bad_code" });
-    if (!r.ok) throw new Error("ai_failed");
+    if (!r.ok) { let d = ""; try { d = (await r.json()).detail || ""; } catch {} throw Object.assign(new Error("ai_failed"), { detail: d }); }
     return (await r.json()).text;
   }
   return { init, ask, isLive: () => live };
