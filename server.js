@@ -27,7 +27,7 @@ let client;
 async function callClaude({ context, messages, json }) {
   if (!client) { const Anthropic = require("@anthropic-ai/sdk"); client = new Anthropic({ apiKey: KEY }); }
   const r = await client.messages.create({
-    model: MODEL, max_tokens: json ? 700 : 450, temperature: json ? 0.3 : 0.7,
+    model: MODEL, max_tokens: json ? 700 : 450,
     system: SYSTEM_BASE + "\n\n" + String(context || "").slice(0, MAX_CTX), messages,
   });
   return r.content.filter(b => b.type === "text").map(b => b.text).join("");
