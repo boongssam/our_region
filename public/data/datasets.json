@@ -3,69 +3,36 @@
   "note": "지금 들어 있는 숫자는 수업 화면을 시험하기 위한 가짜 예시입니다. 실제 자료(CSV)로 바꾸기 전에는 수업에 쓰지 마세요.",
   "datasets": [
     {
-      "category": "🏘️ 우리 동네 사람들",
-      "id": "pop_total",
-      "title": "우리 동네 인구",
-      "icon": "🏘️",
+      "category": "🏫 우리 학교",
+      "id": "students",
+      "title": "우리 학교(하남중앙초) 학생 수",
+      "icon": "🏫",
       "unit": "명",
-      "file": "pop_total.csv",
-      "source": "주민등록 인구통계 (행정안전부)",
-      "about": "우리 동네에 사는 사람이 모두 몇 명인지 알 수 있어요.",
+      "file": "students.csv",
+      "source": "학교알리미",
+      "about": "우리 학교에 다니는 학생이 해마다 몇 명인지 알 수 있어요.",
       "decimals": 0
     },
     {
-      "category": "🏘️ 우리 동네 사람들",
-      "id": "pop_old",
-      "title": "65세 이상 어르신 수",
-      "icon": "👵",
-      "unit": "명",
-      "file": "pop_old.csv",
-      "source": "주민등록 인구통계 (행정안전부)",
-      "about": "우리 동네에 사는 어르신이 몇 분인지 알 수 있어요.",
-      "decimals": 0
+      "category": "🏫 우리 학교",
+      "id": "safety",
+      "title": "우리 학교 안전사고 공제 신청 건수 (학생 100명당)",
+      "icon": "🩹",
+      "unit": "건",
+      "file": "safety.csv",
+      "source": "학교안전공제회 (학교 담당자 확인 자료)",
+      "about": "학생 100명 중 몇 건이 다쳐서 공제를 신청했는지 알 수 있어요.",
+      "decimals": 1
     },
     {
-      "category": "🏘️ 우리 동네 사람들",
-      "id": "foreign",
-      "title": "외국인 주민 수",
-      "icon": "🌏",
-      "unit": "명",
-      "file": "foreign.csv",
-      "source": "지방자치단체 외국인주민 현황 (행정안전부)",
-      "about": "우리 지역에 함께 사는 외국인 이웃이 몇 명인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🚗 교통과 생활",
-      "id": "cars",
-      "title": "등록된 자동차 수",
-      "icon": "🚗",
-      "unit": "대",
-      "file": "cars.csv",
-      "source": "자동차 등록현황 (국토교통부)",
-      "about": "우리 지역에 등록된 자동차가 몇 대인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🚗 교통과 생활",
+      "category": "🚗 우리 지역 생활",
       "id": "ev",
-      "title": "등록된 전기차 수",
+      "title": "광산구 등록 전기차 수",
       "icon": "🔋",
       "unit": "대",
       "file": "ev.csv",
-      "source": "자동차 등록현황 연료별 (국토교통부)",
-      "about": "전기로 가는 자동차가 얼마나 늘었는지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🚗 교통과 생활",
-      "id": "kid_accident",
-      "title": "어린이 교통사고 건수",
-      "icon": "🚸",
-      "unit": "건",
-      "file": "kid_accident.csv",
-      "source": "교통사고분석시스템 TAAS (도로교통공단)",
-      "about": "만 12세 이하 어린이 교통사고가 해마다 몇 건인지 알 수 있어요.",
+      "source": "자동차 등록현황 연료별 (국토교통부, 광산구)",
+      "about": "전기로 가는 자동차가 우리 구에 해마다 얼마나 늘었는지 알 수 있어요.",
       "decimals": 0
     },
     {
@@ -81,28 +48,6 @@
     },
     {
       "category": "🌡️ 날씨와 환경",
-      "id": "heat",
-      "title": "여름 폭염 일수",
-      "icon": "🔥",
-      "unit": "일",
-      "file": "heat.csv",
-      "source": "기상자료개방포털 (기상청, 광주 관측소)",
-      "about": "하루 중 가장 높은 기온이 33℃ 이상인 날이 며칠인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🌡️ 날씨와 환경",
-      "id": "rain",
-      "title": "1년 비 내린 양",
-      "icon": "☔",
-      "unit": "mm",
-      "file": "rain.csv",
-      "source": "기상자료개방포털 (기상청, 광주 관측소)",
-      "about": "1년 동안 내린 비의 양이 해마다 어떻게 달라졌는지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🌡️ 날씨와 환경",
       "id": "pm25",
       "title": "초미세먼지 1년 평균",
       "icon": "😷",
@@ -113,48 +58,15 @@
       "decimals": 0
     },
     {
-      "category": "🏫 학교와 아이들",
-      "id": "pop_child",
-      "title": "초등학생 나이(만 7~12세) 인구",
-      "icon": "🧒",
-      "unit": "명",
-      "file": "pop_child.csv",
-      "source": "주민등록 인구통계 (행정안전부)",
-      "about": "초등학교에 다닐 나이의 어린이가 몇 명인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🏫 학교와 아이들",
-      "id": "births",
-      "title": "해마다 태어난 아기 수",
-      "icon": "👶",
-      "unit": "명",
-      "file": "births.csv",
-      "source": "KOSIS 국가통계포털 (구 단위)",
-      "about": "1년 동안 우리 구에서 태어난 아기가 몇 명인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🏫 학교와 아이들",
-      "id": "students",
-      "title": "우리 학교 학생 수",
-      "icon": "🏫",
-      "unit": "명",
-      "file": "students.csv",
-      "source": "학교알리미",
-      "about": "우리 학교에 다니는 학생이 모두 몇 명인지 알 수 있어요.",
-      "decimals": 0
-    },
-    {
-      "category": "🏫 학교와 아이들",
-      "id": "classes",
-      "title": "우리 학교 학급 수",
-      "icon": "📚",
-      "unit": "학급",
-      "file": "classes.csv",
-      "source": "학교알리미",
-      "about": "우리 학교에 반이 모두 몇 개인지 알 수 있어요.",
-      "decimals": 0
+      "category": "🌏 함께 사는 이웃",
+      "id": "foreign_ratio",
+      "title": "광산구 외국인 주민 비율",
+      "icon": "🌏",
+      "unit": "%",
+      "file": "foreign_ratio.csv",
+      "source": "지방자치단체 외국인주민 현황 (행정안전부, 광산구)",
+      "about": "우리 구 주민 100명 중 외국인 이웃이 몇 명인지 알 수 있어요.",
+      "decimals": 1
     }
   ]
 }
