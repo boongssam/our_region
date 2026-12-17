@@ -12,13 +12,14 @@ function parseCsv(t){
   return t.trim().split(/\r?\n/).slice(1).map(l=>l.split(",")).map(([y,v])=>({year:+y,value:+v})).filter(r=>r.year&&!isNaN(r.value));
 }
 // 최소제곱 직선 (연도 → 값)
-function linfit(rows){
+function linfit(rows,dec=0){
   const n=rows.length, sx=rows.reduce((a,r)=>a+r.year,0), sy=rows.reduce((a,r)=>a+r.value,0);
   const sxx=rows.reduce((a,r)=>a+r.year*r.year,0), sxy=rows.reduce((a,r)=>a+r.year*r.value,0);
   const a=(n*sxy-sx*sy)/(n*sxx-sx*sx), b=(sy-a*sx)/n;
-  return {a,b,at:y=>Math.max(0,Math.round(a*y+b))};
+  const p=10**dec; return {a,b,at:y=>Math.max(0,Math.round((a*y+b)*p)/p)};
 }
-const fmt = n => Number(n).toLocaleString("ko-KR");
+const fmt = n => Number(n).toLocaleString("ko-KR",{maximumFractionDigits:2});
+const rnd = n => { const p=10**((S2.ds&&S2.ds.decimals)||0); return Math.round(n*p)/p; };
 const ctx2 = () => {
   const d=S2.ds, last=S2.rows[S2.rows.length-1];
   return `학생이 고른 데이터: ${d.title} (단위: ${d.unit}, 출처: ${d.source})
@@ -35,15 +36,14 @@ async function lesson2Step1(v){
   v.innerHTML = `<h1>🗂️ ① 분석할 데이터 고르기</h1><p class="lead">우리 동네에 대해 궁금한 숫자를 하나 골라 보세요.</p>
     <div class="mission"><b>이번 시간 미션</b> · 지난 10년 동안 변한 숫자를 보고, 10년 뒤에는 어떻게 될지 생각해 봐요.</div><div id="box">불러오는 중…</div>`;
   const m = await loadManifest();
-  $("#box").innerHTML = sampleBanner() + `<div class="flow">${m.datasets.map(d=>`
+  const cats=[...new Set(m.datasets.map(d=>d.category))];
+  $("#box").innerHTML = sampleBanner() + cats.map(c=>`<h2 style="margin-top:18px">${esc(c)}</h2><div class="flow">${m.datasets.filter(d=>d.category===c).map(d=>`
     <button class="card dsc ${S2.ds&&S2.ds.id===d.id?"sel":""}" data-id="${d.id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit">
-      <div class="num">${d.icon}</div><b>${esc(d.title)}</b><p class="small">${esc(d.about)}</p><small>출처: ${esc(d.source)}</small></button>`).join("")}
-    <div class="card" style="opacity:.55"><div class="num">🌤️</div><b>날씨·미세먼지</b><p class="small">곧 추가될 데이터예요.</p></div></div>
-    <div class="row"><button id="next" ${S2.ds?"":"disabled"}>다음: 10년 뒤 숫자 예상하기 →</button></div>`;
+      <div class="num">${d.icon}</div><b>${esc(d.title)}</b><p class="small">${esc(d.about)}</p><small>출처: ${esc(d.source)}</small></button>`).join("")}</div>`).join("") + `<div class="row"><button id="next" ${S2.ds?"":"disabled"}>다음: 10년 뒤 숫자 예상하기 →</button></div>`;
   $$(".dsc").forEach(b=>b.onclick=async()=>{
     const d=m.datasets.find(x=>x.id===b.dataset.id);
     const rows=parseCsv(await (await fetch("data/"+d.file)).text());
-    Object.assign(S2,{ds:d,rows,guess:null,model:linfit(rows),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
+    Object.assign(S2,{ds:d,rows,guess:null,model:linfit(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
     $$(".dsc").forEach(x=>x.classList.toggle("sel",x===b)); $("#next").disabled=false; renderSteps();
   });
   $("#next").onclick=()=>go("2/2");
@@ -57,7 +57,7 @@ function lesson2Step2(v){
     <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 그다음 컴퓨터 예측과 비교해 봐요.</div>${sampleBanner()}
     <div class="card"><div class="chartbox"><canvas id="c"></canvas></div></div>
     <div class="card"><h2>1. 내 예상은?</h2>
-      <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
+      <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
       <button id="lock">내 예상 확정하기</button></div><p class="small">앞 그래프의 흐름을 보고 생각해 보세요. 늘어날까요, 줄어들까요? 얼마나 빨리요?</p></div>
     <div class="card" id="cmp" style="display:none"></div>
     <div class="row"><button class="ghost" id="back">← 이전</button><button id="next" disabled>다음: 문제 예상하기 →</button></div>`;
@@ -73,7 +73,7 @@ function lesson2Step2(v){
     chart2=new Chart($("#c"),{type:"line",data:{labels,datasets:ds},options:{maintainAspectRatio:false,spanGaps:false}});
   };
   const showCmp=()=>{
-    const m=S2.model.at(T), diff=S2.guess-m, pct=m?Math.round(Math.abs(diff)/m*100):0;
+    const m=S2.model.at(T), diff=rnd(S2.guess-m), pct=m?Math.round(Math.abs(diff)/m*100):0;
     const verdict = pct<=5 ? "컴퓨터 예측과 거의 비슷해요! 👏" : (diff>0 ? `컴퓨터 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 많게 봤어요.` : `컴퓨터 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 적게 봤어요.`);
     $("#cmp").style.display="block";
     $("#cmp").innerHTML=`<h2>2. 컴퓨터 예측과 비교</h2>
