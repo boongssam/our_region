@@ -10,7 +10,7 @@ function renderSteps(){
   const L = LESSONS[cur.lesson];
   if(!L){ bar.innerHTML=""; return; }
   bar.innerHTML = L.steps.map((s,i)=>{
-    const n=i+1, on=n===cur.step, ok=s.ok(), done = cur.lesson==="1" && n<cur.step && ok;
+    const n=i+1, on=n===cur.step, ok=s.ok(), done = n<cur.step && ok;
     const nextOk = L.steps[i].ok();
     return `<li class="${on?"on":""} ${done?"done":""} ${nextOk?"":"lock"}"><a href="#/${cur.lesson}/${n}" data-n="${n}"><b>${done?"✓":n}</b>${esc(s.name)}</a></li>`;
   }).join("");
@@ -42,7 +42,7 @@ function home(v){
     <div class="card"><div style="font-size:40px">🔮</div><h2>수업 2 · 10년 뒤 우리 동네</h2>
       <p>공공데이터로 우리 동네를 살펴보고, 앞으로 생길 문제를 예상해서 미리 막는 방법을 찾아요.</p>
       <ol class="small"><li>데이터 고르기</li><li>10년 뒤 숫자 예상</li><li>앞으로의 문제 예상</li><li>예방 방법 대화하기</li></ol>
-      <a class="btn ghost" href="#/2/1">수업 2 보기 →</a></div>
+      <a class="btn ghost" href="#/2/1">수업 2 시작 →</a></div>
   </div>`;
 }
 

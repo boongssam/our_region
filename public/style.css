@@ -78,3 +78,7 @@ canvas{max-width:100%;border:1px solid var(--line);border-radius:10px;background
 .flow .num{font-size:26px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(80px);background:#1f2a37;color:#fff;padding:12px 22px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+button.dsc{background:#fff;border:2px solid var(--line);border-radius:14px;color:var(--ink)}
+button.dsc:hover{border-color:var(--accent);filter:none}
+button.dsc.sel{border-color:var(--accent);background:var(--accent2)}

@@ -1,0 +1,11 @@
+{
+  "sample": true,
+  "note": "지금 들어 있는 숫자는 수업 화면을 시험하기 위한 가짜 예시입니다. 실제 자료(CSV)로 바꾸기 전에는 수업에 쓰지 마세요.",
+  "datasets": [
+    {"id":"pop_total","title":"우리 동네 인구","icon":"🏘️","unit":"명","file":"pop_total.csv","source":"행정안전부 주민등록 인구통계","about":"우리 동네에 사는 사람이 모두 몇 명인지 알 수 있어요."},
+    {"id":"pop_child","title":"초등학생 나이(만 7~12세) 인구","icon":"🧒","unit":"명","file":"pop_child.csv","source":"행정안전부 주민등록 인구통계","about":"초등학교에 다닐 나이의 어린이가 몇 명인지 알 수 있어요."},
+    {"id":"births","title":"해마다 태어난 아기 수","icon":"👶","unit":"명","file":"births.csv","source":"통계청 KOSIS (구 단위)","about":"1년 동안 우리 지역에서 태어난 아기가 몇 명인지 알 수 있어요."},
+    {"id":"students","title":"우리 학교 학생 수","icon":"🏫","unit":"명","file":"students.csv","source":"학교알리미","about":"우리 학교에 다니는 학생이 모두 몇 명인지 알 수 있어요."},
+    {"id":"classes","title":"우리 학교 학급 수","icon":"📚","unit":"학급","file":"classes.csv","source":"학교알리미","about":"우리 학교에 반이 모두 몇 개인지 알 수 있어요."}
+  ]
+}
