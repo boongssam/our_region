@@ -1,6 +1,4 @@
 {
-  "sample": false,
-  "note": "",
   "datasets": [
     {
       "category": "🌏 함께 사는 이웃",
@@ -11,8 +9,7 @@
       "file": "foreign.csv",
       "source": "지방자치단체 외국인주민현황 (행정안전부, KOSIS) · 광산구 · 해마다 11월 1일 기준",
       "about": "광산구에 사는 외국인 이웃(한국 국적을 새로 얻은 사람과 외국인 주민의 자녀 포함)이 해마다 몇 명인지 알 수 있어요.",
-      "decimals": 0,
-      "real": true
+      "decimals": 0
     },
     {
       "category": "🌏 함께 사는 이웃",
@@ -23,8 +20,7 @@
       "file": "multicultural.csv",
       "source": "광주광역시 광산구 기본통계 (광산구청, KOSIS) · 인구동향조사 기반",
       "about": "외국에서 온 가족이나 귀화한 가족이 함께 사는 다문화 가구가 해마다 몇 가구인지 알 수 있어요.",
-      "decimals": 0,
-      "real": true
+      "decimals": 0
     },
     {
       "category": "🌏 함께 사는 이웃",
@@ -35,8 +31,7 @@
       "file": "disabled.csv",
       "source": "등록장애인 현황 (보건복지부, KOSIS) · 광산구",
       "about": "광산구에 등록한 장애인 이웃이 해마다 몇 명인지 알 수 있어요.",
-      "decimals": 0,
-      "real": true
+      "decimals": 0
     },
     {
       "category": "🚗 우리 지역 생활",
@@ -47,8 +42,7 @@
       "file": "cars.csv",
       "source": "자동차등록현황보고 (국토교통부, KOSIS) · 해마다 12월 기준",
       "about": "우리 구에 등록된 자동차가 해마다 몇 대인지 알 수 있어요.",
-      "decimals": 0,
-      "real": true
+      "decimals": 0
     },
     {
       "category": "🌳 환경",
@@ -59,8 +53,7 @@
       "file": "waste.csv",
       "source": "광주광역시 광산구 기본통계 (광산구청, KOSIS) · 생활계 폐기물 하루 발생량",
       "about": "우리 집과 가게에서 나온 쓰레기가 하루에 몇 톤인지 해마다 알 수 있어요.",
-      "decimals": 1,
-      "real": true
+      "decimals": 1
     },
     {
       "category": "🌳 환경",
@@ -71,8 +64,7 @@
       "file": "pm25.csv",
       "source": "에어코리아 (한국환경공단) · 해마다 1월 일평균의 평균",
       "about": "추운 1월에 공기 속 초미세먼지가 얼마나 되는지 해마다 알 수 있어요. (1년 평균이 아니라 1월만 계산했어요.)",
-      "decimals": 1,
-      "real": true
+      "decimals": 1
     }
   ]
 }

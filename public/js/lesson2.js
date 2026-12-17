@@ -29,12 +29,7 @@ ${S2.target}년 컴퓨터 예측 모델(직선 추세) 값: ${S2.model.at(S2.tar
 ${S2.myProblems?`학생이 예상한 앞으로의 문제: ${S2.myProblems}`:""}
 수업 목표: 이 숫자 변화가 우리 동네에 어떤 문제를 만들 수 있을지 학생이 예상하고, 그 문제를 미리 막는 방법을 스스로 생각하도록 질문으로 돕는다. 학생이 만 10세임을 기억한다.`;
 };
-const sampleBanner = (all) => {
-  const m=S2.manifest; if(!m) return "";
-  if(all){ return m.datasets.some(d=>!d.real) ? `<div class="reason">🧪 <b>"예시 숫자"</b> 표시가 있는 주제는 화면 시험용 가짜 숫자예요. ${esc(m.note)}</div>` : ""; }
-  const d=S2.ds; if(!d) return "";
-  return d.real ? `<div class="reason" style="background:#eef7ee;border-color:#b7d6c3">✔ <b>실제 자료</b>예요. 출처: ${esc(d.source)}</div>` : `<div class="reason">⚠️ <b>예시 자료예요.</b> ${esc(m.note)}</div>`;
-};
+const sourceBanner = () => { const d=S2.ds; return d ? `<div class="reason" style="background:#eef7ee;border-color:#b7d6c3">✔ <b>실제 자료</b>예요. 출처: ${esc(d.source)}</div>` : ""; };
 
 /* ---------- 1단계: 데이터 고르기 ---------- */
 async function lesson2Step1(v){
@@ -42,9 +37,9 @@ async function lesson2Step1(v){
     <div class="mission"><b>이번 시간 미션</b> · 지난 10년 동안 변한 숫자를 보고, 10년 뒤에는 어떻게 될지 생각해 봐요.</div><div id="box">불러오는 중…</div>`;
   const m = await loadManifest();
   const cats=[...new Set(m.datasets.map(d=>d.category))];
-  $("#box").innerHTML = sampleBanner(true) + cats.map(c=>`<h2 style="margin-top:18px">${esc(c)}</h2><div class="flow">${m.datasets.filter(d=>d.category===c).map(d=>`
+  $("#box").innerHTML = cats.map(c=>`<h2 style="margin-top:18px">${esc(c)}</h2><div class="flow">${m.datasets.filter(d=>d.category===c).map(d=>`
     <button class="card dsc ${S2.ds&&S2.ds.id===d.id?"sel":""}" data-id="${d.id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit">
-      <div class="num">${d.icon}</div><b>${esc(d.title)}</b>${d.real?"":' <small style="background:#fff8e6;border:1px solid #f3d98b;border-radius:999px;padding:1px 8px">🧪 예시 숫자</small>'}<p class="small">${esc(d.about)}</p><small>출처: ${esc(d.source)}</small></button>`).join("")}</div>`).join("") + `<div class="row"><button id="next" ${S2.ds?"":"disabled"}>다음: 10년 뒤 숫자 예상하기 →</button></div>`;
+      <div class="num">${d.icon}</div><b>${esc(d.title)}</b><p class="small">${esc(d.about)}</p><small>출처: ${esc(d.source)}</small></button>`).join("")}</div>`).join("") + `<div class="row"><button id="next" ${S2.ds?"":"disabled"}>다음: 10년 뒤 숫자 예상하기 →</button></div>`;
   $$(".dsc").forEach(b=>b.onclick=async()=>{
     const d=m.datasets.find(x=>x.id===b.dataset.id);
     const rows=parseCsv(await (await fetch("data/"+d.file)).text());
@@ -59,7 +54,7 @@ let chart2;
 function lesson2Step2(v){
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
-    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 그다음 컴퓨터 예측과 비교해 봐요.</div>${sampleBanner()}
+    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 그다음 컴퓨터 예측과 비교해 봐요.</div>${sourceBanner()}
     <div class="card"><div class="chartbox"><canvas id="c"></canvas></div></div>
     <div class="card"><h2>1. 내 예상은?</h2>
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
