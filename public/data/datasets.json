@@ -84,6 +84,18 @@
     },
     {
       "category": "🌏 함께 사는 이웃",
+      "id": "multicultural",
+      "title": "광산구 다문화 가구 수",
+      "icon": "🏠",
+      "unit": "가구",
+      "file": "multicultural.csv",
+      "source": "광주광역시 광산구 기본통계 (광산구청, KOSIS) · 인구동향조사 기반",
+      "about": "외국에서 온 가족이나 귀화한 가족이 함께 사는 다문화 가구가 해마다 몇 가구인지 알 수 있어요.",
+      "decimals": 0,
+      "real": true
+    },
+    {
+      "category": "🌏 함께 사는 이웃",
       "id": "disabled",
       "title": "광산구 등록 장애인 수",
       "icon": "♿",
