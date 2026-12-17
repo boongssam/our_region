@@ -29,7 +29,12 @@ ${S2.target}년 컴퓨터 예측 모델(직선 추세) 값: ${S2.model.at(S2.tar
 ${S2.myProblems?`학생이 예상한 앞으로의 문제: ${S2.myProblems}`:""}
 수업 목표: 이 숫자 변화가 우리 동네에 어떤 문제를 만들 수 있을지 학생이 예상하고, 그 문제를 미리 막는 방법을 스스로 생각하도록 질문으로 돕는다. 학생이 만 10세임을 기억한다.`;
 };
-const sampleBanner = () => (S2.manifest&&S2.manifest.sample) ? `<div class="reason">⚠️ <b>예시 자료예요.</b> ${esc(S2.manifest.note)}</div>` : "";
+const sampleBanner = (all) => {
+  const m=S2.manifest; if(!m) return "";
+  if(all){ return m.datasets.some(d=>!d.real) ? `<div class="reason">🧪 <b>"예시 숫자"</b> 표시가 있는 주제는 화면 시험용 가짜 숫자예요. ${esc(m.note)}</div>` : ""; }
+  const d=S2.ds; if(!d) return "";
+  return d.real ? `<div class="reason" style="background:#eef7ee;border-color:#b7d6c3">✔ <b>실제 자료</b>예요. 출처: ${esc(d.source)}</div>` : `<div class="reason">⚠️ <b>예시 자료예요.</b> ${esc(m.note)}</div>`;
+};
 
 /* ---------- 1단계: 데이터 고르기 ---------- */
 async function lesson2Step1(v){
@@ -37,9 +42,9 @@ async function lesson2Step1(v){
     <div class="mission"><b>이번 시간 미션</b> · 지난 10년 동안 변한 숫자를 보고, 10년 뒤에는 어떻게 될지 생각해 봐요.</div><div id="box">불러오는 중…</div>`;
   const m = await loadManifest();
   const cats=[...new Set(m.datasets.map(d=>d.category))];
-  $("#box").innerHTML = sampleBanner() + cats.map(c=>`<h2 style="margin-top:18px">${esc(c)}</h2><div class="flow">${m.datasets.filter(d=>d.category===c).map(d=>`
+  $("#box").innerHTML = sampleBanner(true) + cats.map(c=>`<h2 style="margin-top:18px">${esc(c)}</h2><div class="flow">${m.datasets.filter(d=>d.category===c).map(d=>`
     <button class="card dsc ${S2.ds&&S2.ds.id===d.id?"sel":""}" data-id="${d.id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit">
-      <div class="num">${d.icon}</div><b>${esc(d.title)}</b><p class="small">${esc(d.about)}</p><small>출처: ${esc(d.source)}</small></button>`).join("")}</div>`).join("") + `<div class="row"><button id="next" ${S2.ds?"":"disabled"}>다음: 10년 뒤 숫자 예상하기 →</button></div>`;
+      <div class="num">${d.icon}</div><b>${esc(d.title)}</b>${d.real?"":' <small style="background:#fff8e6;border:1px solid #f3d98b;border-radius:999px;padding:1px 8px">🧪 예시 숫자</small>'}<p class="small">${esc(d.about)}</p><small>출처: ${esc(d.source)}</small></button>`).join("")}</div>`).join("") + `<div class="row"><button id="next" ${S2.ds?"":"disabled"}>다음: 10년 뒤 숫자 예상하기 →</button></div>`;
   $$(".dsc").forEach(b=>b.onclick=async()=>{
     const d=m.datasets.find(x=>x.id===b.dataset.id);
     const rows=parseCsv(await (await fetch("data/"+d.file)).text());
