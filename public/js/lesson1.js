@@ -47,7 +47,8 @@ function step1(v){
     <div class="drop" id="drop"><b>📂 여기에 엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b><br><small>빅카인즈 엑셀 (.xlsx) · 파일은 내 컴퓨터 안에서만 사용돼요</small></div>
     <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
     <p id="st">${S.rows.length?`<span class="ok">✔ ${esc(S.fileName)} — 뉴스 ${S.rows.length}건</span>`:""}</p>
-    <div class="row"><button id="next" ${S.rows.length?"":"disabled"}>다음: 데이터 다듬기 →</button></div>
+    <div class="row"><button id="next" ${S.rows.length?"":"disabled"}>다음: 데이터 다듬기 →</button>${S.rows.length?'<button class="ghost" id="wipe">🗑️ 저장된 뉴스 지우기</button>':""}</div>
+    <p class="small">올린 뉴스는 <b>이 컴퓨터의 이 브라우저 안에만</b> 저장돼요. 새로고침해도 남아 있어요. 공용 컴퓨터라면 수업이 끝난 뒤 꼭 지워 주세요.</p>
   </div>`;
   $("#grp").oninput = e=>{ S.group=e.target.value.trim(); persist(); updateWho(); };
   $("#code").oninput=e=>sessionStorage.setItem("class-code",e.target.value.trim());
@@ -58,6 +59,7 @@ function step1(v){
   ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
   drop.addEventListener("drop",e=>e.dataTransfer.files[0]&&read(e.dataTransfer.files[0]));
   $("#next").onclick=()=>go("1/2");
+  if($("#wipe")) $("#wipe").onclick=async()=>{ if(!confirm("저장된 뉴스와 진행 상황을 지울까요?")) return; await clearNews(); renderSteps(); step1(v); toast("지웠어요."); };
   function read(f){
     const fr=new FileReader();
     fr.onload=e=>{

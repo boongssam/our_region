@@ -48,4 +48,4 @@ function home(v){
 
 window.addEventListener("hashchange", route);
 updateWho();
-if(!location.hash) location.hash = "#/home"; else route();
+restoreNews().finally(()=>{ if(!location.hash) location.hash = "#/home"; else route(); });
