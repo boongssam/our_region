@@ -14,15 +14,26 @@
       "decimals": 0
     },
     {
-      "category": "🏫 우리 학교",
-      "id": "safety",
-      "title": "우리 학교 안전사고 공제 신청 건수 (학생 100명당)",
-      "icon": "🩹",
+      "category": "🚨 안전",
+      "id": "kid_accident",
+      "title": "광산구 어린이 교통사고 건수",
+      "icon": "🚸",
       "unit": "건",
-      "file": "safety.csv",
-      "source": "학교안전공제회 (학교 담당자 확인 자료)",
-      "about": "학생 100명 중 몇 건이 다쳐서 공제를 신청했는지 알 수 있어요.",
-      "decimals": 1
+      "file": "kid_accident.csv",
+      "source": "교통사고분석시스템 TAAS (도로교통공단, 광산구)",
+      "about": "12세 이하 어린이 교통사고가 해마다 몇 건인지 알 수 있어요.",
+      "decimals": 0
+    },
+    {
+      "category": "🚨 안전",
+      "id": "fire",
+      "title": "광산구 화재 발생 건수",
+      "icon": "🔥",
+      "unit": "건",
+      "file": "fire.csv",
+      "source": "국가화재통계 (소방청, 광산구)",
+      "about": "불이 난 일이 해마다 몇 번인지 알 수 있어요.",
+      "decimals": 0
     },
     {
       "category": "🚗 우리 지역 생활",
