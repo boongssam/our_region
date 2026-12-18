@@ -86,7 +86,7 @@ function lesson2Step2(v){
     $("#why").onclick=async()=>{
       $("#why").disabled=true; $("#exp").style.display="block"; $("#exp").textContent="생각 중…";
       try{ const t=await AI.ask([{role:"user",text:`(학생에게 위 숫자 변화가 왜 일어났을지, 그리고 ${T}년 예측이 왜 이런 값이 나왔는지 초등학생 눈높이로 4문장 안에 설명해 주세요. 마지막에 "그렇다면 우리 동네에는 어떤 일이 생길까요?"라고 질문하세요.)`}],ctx2()); S2.aiExplain=t; $("#exp").textContent=t; }
-      catch(e){ $("#exp").textContent=e.code==="bad_code"?"수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.":"앗, 지금은 대답하기 어려워요."; }
+      catch(e){ $("#exp").textContent=e.code==="bad_code"?"수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.":"앗, 지금은 대답하기 어려워요."+(/debug=1/.test(location.search)?"\n[오류 정보] "+(e.detail||e.message):""); }
       $("#why").disabled=false;
     };
   };
