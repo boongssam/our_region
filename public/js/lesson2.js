@@ -34,7 +34,9 @@ const sourceBanner = () => { const d=S2.ds; return d ? `<div class="reason" styl
 /* ---------- 1단계: 데이터 고르기 ---------- */
 async function lesson2Step1(v){
   v.innerHTML = `<h1>🗂️ ① 분석할 데이터 고르기</h1><p class="lead">우리 동네에 대해 궁금한 숫자를 하나 골라 보세요.</p>
-    <div class="mission"><b>이번 시간 미션</b> · 지난 10년 동안 변한 숫자를 보고, 10년 뒤에는 어떻게 될지 생각해 봐요.</div><div id="box">불러오는 중…</div>`;
+    <div class="mission"><b>이번 시간 미션</b> · 지난 10년 동안 변한 숫자를 보고, 10년 뒤에는 어떻게 될지 생각해 봐요.</div><div class="card"><h3>수업 코드 <small>(선생님이 알려 주는 코드 — AI 친구와 이야기할 때 필요해요)</small></h3>
+    <input type="text" id="code" placeholder="선생님이 알려 준 코드" value="${esc(sessionStorage.getItem("class-code")||"")}" autocomplete="off"></div><div id="box">불러오는 중…</div>`;
+  $("#code").oninput=e=>sessionStorage.setItem("class-code",e.target.value.trim());
   const m = await loadManifest();
   const cats=[...new Set(m.datasets.map(d=>d.category))];
   $("#box").innerHTML = cats.map(c=>`<h2 style="margin-top:18px">${esc(c)}</h2><div class="flow">${m.datasets.filter(d=>d.category===c).map(d=>`
@@ -84,7 +86,7 @@ function lesson2Step2(v){
     $("#why").onclick=async()=>{
       $("#why").disabled=true; $("#exp").style.display="block"; $("#exp").textContent="생각 중…";
       try{ const t=await AI.ask([{role:"user",text:`(학생에게 위 숫자 변화가 왜 일어났을지, 그리고 ${T}년 예측이 왜 이런 값이 나왔는지 초등학생 눈높이로 4문장 안에 설명해 주세요. 마지막에 "그렇다면 우리 동네에는 어떤 일이 생길까요?"라고 질문하세요.)`}],ctx2()); S2.aiExplain=t; $("#exp").textContent=t; }
-      catch(e){ $("#exp").textContent="앗, 지금은 대답하기 어려워요."; }
+      catch(e){ $("#exp").textContent=e.code==="bad_code"?"수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.":"앗, 지금은 대답하기 어려워요."; }
       $("#why").disabled=false;
     };
   };
@@ -131,6 +133,7 @@ function lesson2Step3(v){
       const raw=await AI.ask(q,ctx2(),{json:true}); const j=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
       S2.aiProblems=(j.problems||[]).slice(0,3);
     }catch(e){
+      if(e.code==="bad_code"){ toast("수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요."); $("#lock").disabled=false; $("#mine").disabled=false; return; }
       S2.aiProblems=["(연습 모드) 학생 수가 줄어 반이 합쳐질 수 있어요.","(연습 모드) 학교 주변 가게와 놀이터가 줄어들 수 있어요.","(연습 모드) 동네에 어린이를 위한 시설이 부족해질 수 있어요."];
     }
     show();
@@ -167,7 +170,7 @@ function lesson2Step4(v){
   async function turn(){
     send.disabled=inp.disabled=true; const w=add("ai","생각 중…");
     try{ const r=await AI.ask(S2.chat,ctx2()); S2.chat.push({role:"model",text:r}); w.textContent=r; }
-    catch(e){ console.error(e); w.textContent=e.code==="bad_code"?"수업 코드가 맞지 않아요. 수업 1의 ① 단계에서 코드를 확인해 주세요.":"앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?"+(/debug=1/.test(location.search)&&e.detail?"\n[오류 정보] "+e.detail:""); S2.chat.pop(); }
+    catch(e){ console.error(e); w.textContent=e.code==="bad_code"?"수업 코드가 맞지 않아요. 수업 2 ① 단계 위쪽 칸에서 코드를 확인해 주세요.":"앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?"+(/debug=1/.test(location.search)&&e.detail?"\n[오류 정보] "+e.detail:""); S2.chat.pop(); }
     send.disabled=inp.disabled=false; inp.focus();
   }
   if(!S2.chat.length){ S2.chat=[{role:"user",text:"(학생이 위 자료와 자신이 예상한 문제를 바탕으로 예방 방법을 찾으려고 합니다. 먼저 학생이 예상한 문제 중 가장 걱정되는 것이 무엇인지 묻는 첫 질문을 해 주세요.)"}]; turn(); }
@@ -188,7 +191,7 @@ function lesson2Step4(v){
       const j=JSON.parse((await AI.ask(q,ctx2(),{json:true})).match(/\{[\s\S]*\}/)[0]);
       f.problem=j.problem||f.problem; f.ideas=(j.ideas||[]).slice(0,3); while(f.ideas.length<3) f.ideas.push("");
       $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]); draw(); toast("정리해 왔어요! 내 생각대로 고쳐 보세요 ✏️");
-    }catch(e){ console.error(e); toast("정리하지 못했어요. 직접 적어 볼까요?"); }
+    }catch(e){ console.error(e); toast(e.code==="bad_code"?"수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.":"정리하지 못했어요. 직접 적어 볼까요?"); }
     $("#sum").disabled=false;
   };
   $("#dl").onclick=()=>{ draw(); const a=document.createElement("a"); a.download=`예방카드_${S.group||"우리모둠"}.png`; a.href=$("#card").toDataURL("image/png"); a.click(); };
