@@ -134,7 +134,7 @@ function lesson2Step2(v){
     $("#cmp").style.display="block";
     $("#cmp").innerHTML=`<h2>2. AI 예측과 비교</h2>
       <div class="stats"><div class="stat"><b>${fmt(S2.guess)}</b>내 예상 (${T}년)</div><div class="stat"><b>${fmt(m)}</b>AI 예측 (${T}년)</div><div class="stat"><b>${diff>=0?"+":"-"}${fmt(Math.abs(diff))}</b>차이</div></div>
-      <p><b>${verdict}</b></p><p class="small">AI는 지난 ${S2.rows.length}년의 변화를 보고 <u>${esc(S2.model.desc)}</u> 실제로는 정책이나 아파트 건설 같은 일로 달라질 수 있어요.</p>`;
+      <p><b>${verdict}</b></p><p class="small">AI는 지난 ${S2.rows.length}년의 변화를 보고 <u>${esc(S2.model.desc)}</u></p>`;
     $("#next").disabled=false; renderSteps();
   };
   $("#lock").onclick=()=>{
