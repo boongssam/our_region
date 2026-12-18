@@ -109,11 +109,11 @@ function lesson2Step2(v){
   const past=labels.map(y=>{const r=S2.rows.find(x=>x.year===y);return r?r.value:null});
   const draw=()=>{
     if(chart2) chart2.destroy();
-    const ds=[{label:"지난 기록",data:past,borderColor:"#1d4e89",backgroundColor:"#1d4e89",tension:.2}];
+    const ds=[{label:"지난 기록",data:past,borderColor:"#1d4e89",backgroundColor:"#1d4e89",tension:0}];
     if(S2.guess!=null){ ds.push({label:"내 예상",data:labels.map(y=>y===T?S2.guess:null),borderColor:"#b5532a",backgroundColor:"#b5532a",pointRadius:8,pointStyle:"star",showLine:false}); }
     if(S2.showModel){ ds.push({label:"AI 예측",data:labels.map(y=>y>=last.year?S2.model.at(y):null),borderColor:"#2f6f4f",borderDash:[6,6],pointRadius:3,tension:0}); }
     Chart.defaults.font.family='"Malgun Gothic",sans-serif'; Chart.defaults.font.size=14;
-    chart2=new Chart($("#c"),{type:"line",data:{labels,datasets:ds},options:{maintainAspectRatio:false,spanGaps:false}});
+    chart2=new Chart($("#c"),{type:"line",data:{labels,datasets:ds},options:{maintainAspectRatio:false,spanGaps:false,scales:{y:{beginAtZero:true}}}});
   };
   const showCmp=()=>{
     const m=S2.model.at(T), diff=rnd(S2.guess-m), pct=m?Math.round(Math.abs(diff)/m*100):0;
