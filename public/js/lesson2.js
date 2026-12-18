@@ -80,7 +80,7 @@ async function lesson2Step1(v){
   $$(".dsc").forEach(b=>b.onclick=async()=>{
     const d=m.datasets.find(x=>x.id===b.dataset.id);
     const rows=parseCsv(await (await fetch("data/"+d.file)).text());
-    Object.assign(S2,{ds:d,rows,guess:null,showModel:false,model:fitModel(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
+    Object.assign(S2,{ds:d,rows,opened:false,guess:null,showModel:false,model:fitModel(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
     $$(".dsc").forEach(x=>x.classList.toggle("sel",x===b)); $("#next").disabled=false; renderSteps();
   });
   $("#next").onclick=()=>go("2/2");
@@ -175,12 +175,12 @@ function lesson2Step3(v){
   const f=S2.card;
   const draw=()=>drawCard2($("#card"));
   const showAi=()=>{
-    if(!S2.aiProblems.length) return;
+    if(!S2.aiProblems.length){ if(AI.isLive()){ $("#aiprob").style.display="block"; $("#aiprob").innerHTML=`<p class="small">AI의 예상 문제를 불러오지 못했어요. 괜찮아요, 내 생각으로 AI 친구와 이야기를 시작해 봐요.</p>`; } return; }
     $("#aiprob").style.display="block";
     $("#aiprob").innerHTML=`<h3>🤖 AI도 이런 문제를 예상했어요 <small>(내 생각과 비교해 봐요)</small></h3><div class="reason" style="background:var(--accent2);border-color:#b7d6c3"><ol style="margin:0;padding-left:20px">${S2.aiProblems.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>`;
   };
   const open=()=>{
-    $("#lock").disabled=true; $("#mine").disabled=true; showAi(); $("#work").style.display="grid";
+    S2.opened=true; $("#lock").disabled=true; $("#mine").disabled=true; showAi(); $("#work").style.display="grid";
     AI.init().then(()=>{ $("#aimode").textContent=AI.isLive()?"":"※ 지금은 연습 모드예요."; });
     if(!f.problem&&S2.myProblems) f.problem=S2.myProblems.split(/\r?\n/)[0].slice(0,80);
     $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]); draw();
@@ -190,7 +190,7 @@ function lesson2Step3(v){
   $("#lock").onclick=async()=>{
     const t=$("#mine").value.trim(); if(t.length<5){ toast("내 생각을 조금 더 적어 주세요 ✏️"); return; }
     S2.myProblems=t; $("#lock").disabled=true; $("#mine").disabled=true;
-    const q=[{role:"user",text:`(위 자료를 바탕으로 ${T}년에 우리 동네에 생길 수 있는 문제를 초등학생이 이해할 쉬운 말로 3가지 예상해 주세요. JSON만 답하세요: {"problems":["문제1(40자 이내)","문제2","문제3"]})`}];
+    const q=[{role:"user",text:`(주제는 반드시 '${d.title}'입니다. 이 숫자가 ${T}년에 ${fmt(S2.model.at(T))}${d.unit} 정도가 되면 우리 동네에 생길 수 있는 문제를 초등학생이 이해할 쉬운 말로 3가지 예상해 주세요. JSON만 답하세요: {"problems":["문제1(40자 이내)","문제2","문제3"]})`}];
     try{
       await AI.init();
       if(!AI.isLive()) throw new Error("demo");
@@ -198,7 +198,7 @@ function lesson2Step3(v){
       S2.aiProblems=(j.problems||[]).slice(0,3);
     }catch(e){
       if(e.code==="bad_code"){ toast(BAD); $("#lock").disabled=false; $("#mine").disabled=false; return; }
-      S2.aiProblems=["(연습 모드) 학생 수가 줄어 반이 합쳐질 수 있어요.","(연습 모드) 학교 주변 가게와 놀이터가 줄어들 수 있어요.","(연습 모드) 동네에 어린이를 위한 시설이 부족해질 수 있어요."];
+      console.error(e); S2.aiProblems=[];
     }
     open();
   };
@@ -219,7 +219,7 @@ function lesson2Step3(v){
     $("#sum").disabled=false;
   };
   $("#dl").onclick=()=>{ draw(); const a=document.createElement("a"); a.download=`예방카드_${S.group||"우리모둠"}.png`; a.href=$("#card").toDataURL("image/png"); a.click(); };
-  if(S2.myProblems && S2.aiProblems.length) open();
+  if(S2.opened) open();
 }
 
 L2.steps = [
