@@ -166,10 +166,10 @@ function lesson2Step3(v){
   $("#back").onclick=()=>go("2/2");
   const BAD="수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.";
   const msgs=$("#msgs"), inp=$("#inp"), send=$("#send");
-  const add=(cls,t)=>{const el=document.createElement("div");el.className="msg "+cls;el.textContent=t;msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;return el;};
+  const add=(cls,t)=>{const el=document.createElement("div");el.className="msg "+cls;if(cls==="ai")el.innerHTML=rich(t);else el.textContent=t;msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;return el;};
   async function turn(){
     send.disabled=inp.disabled=true; const w=add("ai","생각 중…");
-    try{ const r=await AI.ask(S2.chat,ctx2()); S2.chat.push({role:"model",text:r}); w.textContent=r; }
+    try{ const r=await AI.ask(S2.chat,ctx2()); S2.chat.push({role:"model",text:r}); w.innerHTML=rich(r); }
     catch(e){ console.error(e); w.textContent=e.code==="bad_code"?BAD:"앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?"+(/debug=1/.test(location.search)&&e.detail?"\n[오류 정보] "+e.detail:""); S2.chat.pop(); }
     send.disabled=inp.disabled=false; inp.focus();
   }

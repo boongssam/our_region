@@ -234,11 +234,11 @@ function step5(v){
   };
 
   const msgs=$("#msgs"), inp=$("#inp"), send=$("#send");
-  const addMsg=(cls,text)=>{ const d=document.createElement("div"); d.className="msg "+cls; d.textContent=text; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d; };
+  const addMsg=(cls,text)=>{ const d=document.createElement("div"); d.className="msg "+cls; if(cls==="ai") d.innerHTML=rich(text); else d.textContent=text; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d; };
   const ctxText=()=>`학생이 고른 뉴스 기사:\n제목: ${S.article.제목}\n언론사: ${S.article.언론사}\n날짜: ${fmtDate(S.article.일자)}\n내용 일부: ${S.article.본문||"(없음)"}\n\n수업 목표: 이 기사에서 우리 동네 문제를 찾고, 학생이 스스로 해결 방법을 생각해 내도록 질문으로 돕는다.`;
   async function turn(){
     send.disabled=inp.disabled=true; const w=addMsg("ai","생각 중…");
-    try{ const r=await AI.ask(S.chat, ctxText()); S.chat.push({role:"model",text:r}); w.textContent=r; }
+    try{ const r=await AI.ask(S.chat, ctxText()); S.chat.push({role:"model",text:r}); w.innerHTML=rich(r); }
     catch(e){ console.error(e); w.textContent = e.code==="bad_code" ? "수업 코드가 맞지 않아요. ① 단계에서 선생님이 알려 준 코드를 다시 확인해 주세요." : "앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?" + (/debug=1/.test(location.search) && e.detail ? "\n[오류 정보] " + e.detail : ""); S.chat.pop(); }
     send.disabled=inp.disabled=false; inp.focus();
   }
