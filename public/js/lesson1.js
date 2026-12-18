@@ -35,7 +35,7 @@ function fmtDate(s){ const d=String(s).replace(/\D/g,""); return d.length>=8 ? `
 function step1(v){
   v.innerHTML = `
   <h1>① 우리 동네 뉴스 모으기</h1>
-  <p class="lead">빅카인즈에서 내려받은 엑셀 파일을 올려 주세요.</p>
+  <p class="lead">선생님이 준비한 뉴스를 쓰거나, 빅카인즈에서 내려받은 엑셀 파일을 올려 주세요.</p>
   <div class="mission"><b>이번 시간 미션</b> · 우리 동네 뉴스 제목을 모아서 컴퓨터에게 알려 줘요.</div>
   <div class="card">
     <h3>우리 모둠 이름 <small>(선택)</small></h3>
@@ -44,6 +44,12 @@ function step1(v){
     <input type="text" id="code" placeholder="선생님이 알려 준 코드" value="${esc(sessionStorage.getItem("class-code")||"")}" autocomplete="off">
   </div>
   <div class="card">
+    <h3>📰 선생님이 준비한 뉴스 사용하기</h3>
+    <p class="small" style="margin:4px 0 10px">파일을 올리기 어렵다면 이 버튼을 눌러요. 선생님이 모아 둔 광산구 뉴스 제목을 바로 불러와요. (2026.09.17 ~ 2026.12.17 · 출처: 빅카인즈)</p>
+    <button id="useT" type="button">📰 선생님이 준비한 뉴스로 시작하기</button>
+  </div>
+  <div class="card">
+    <h3>📂 내가 직접 올리기</h3>
     <div class="drop" id="drop"><b>📂 여기에 엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b><br><small>빅카인즈 엑셀 (.xlsx) · 파일은 내 컴퓨터 안에서만 사용돼요</small></div>
     <input type="file" id="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
     <p id="st">${S.rows.length?`<span class="ok">✔ ${esc(S.fileName)} — 뉴스 ${S.rows.length}건</span>`:""}</p>
@@ -60,6 +66,18 @@ function step1(v){
   drop.addEventListener("drop",e=>e.dataTransfer.files[0]&&read(e.dataTransfer.files[0]));
   $("#next").onclick=()=>go("1/2");
   if($("#wipe")) $("#wipe").onclick=async()=>{ if(!confirm("저장된 뉴스와 진행 상황을 지울까요?")) return; await clearNews(); renderSteps(); step1(v); toast("지웠어요."); };
+  $("#useT").onclick=async()=>{
+    const b=$("#useT"); b.disabled=true; b.textContent="불러오는 중…";
+    try{
+      const r=await fetch("data/news.json"); if(!r.ok) throw new Error("준비한 뉴스를 찾지 못했어요");
+      const j=await r.json();
+      if(!loadRows(j.rows)) throw new Error("뉴스 형식이 맞지 않아요");
+      S.fileName=`${j.title} (${j.period})`;
+      $("#st").innerHTML=`<span class="ok">✔ ${esc(S.fileName)} — 뉴스 ${S.rows.length}건을 모았어요!</span>`;
+      $("#next").disabled=false; renderSteps(); toast("선생님이 준비한 뉴스를 불러왔어요 📰");
+    }catch(err){ $("#st").innerHTML=`<span class="bad">불러오지 못했어요: ${esc(err.message)}</span>`; }
+    b.disabled=false; b.textContent="📰 선생님이 준비한 뉴스로 시작하기";
+  };
   function read(f){
     const fr=new FileReader();
     fr.onload=e=>{
