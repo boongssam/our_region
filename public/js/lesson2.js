@@ -156,8 +156,7 @@ function lesson2Step3(v){
   v.innerHTML = `<h1>🧭 ③ 문제와 해결방안 찾아보기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}${josa(d.title,'은','는')} ${fmt(S2.guess)}${d.unit}${josa(d.unit,'이에요','예요')}. 이렇게 되면 어떤 일이 생길까요?</p>
     <div class="mission"><b>이번 시간 미션</b> · ① 먼저 <b>내 생각</b>을 적어요 → ② AI 친구와 이야기하며 <b>문제를 정하고 해결 방법</b>을 찾아요 → ③ <b>한 장 카드</b>로 확정해요.</div>
     <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="${esc(d.hint||"이 숫자가 달라지면 우리 동네에 어떤 일이 생길지 내 생각을 적어요.")}">${esc(S2.myProblems)}</textarea>
-      <div class="row"><button id="lock">내 생각 확정하고 AI 친구와 이야기하기</button></div>
-      <div id="aiprob" style="display:none;margin-top:10px"></div></div>
+      <div class="row"><button id="lock">내 생각 확정하고 AI 친구와 이야기하기</button></div></div>
     <div class="split" id="work" style="display:none"><div class="card"><h2>2. AI 친구와 이야기해요</h2>
       <div class="chat"><div class="msgs" id="msgs"></div><form class="chatin" id="form"><input type="text" id="inp" placeholder="내 생각을 적어요" autocomplete="off"><button id="send">보내기</button></form></div><p class="small" id="aimode"></p></div>
     <div class="card"><h2>3. 한 장 카드로 확정해요</h2><h3>가장 걱정되는 문제</h3><textarea id="prob" placeholder="이야기해서 정한 문제를 한두 문장으로"></textarea>
@@ -176,13 +175,8 @@ function lesson2Step3(v){
   }
   const f=S2.card;
   const draw=()=>drawCard2($("#card"));
-  const showAi=()=>{
-    if(!S2.aiProblems.length){ if(AI.isLive()){ $("#aiprob").style.display="block"; $("#aiprob").innerHTML=`<p class="small">AI의 예상 문제를 불러오지 못했어요. 괜찮아요, 내 생각으로 AI 친구와 이야기를 시작해 봐요.</p>`; } return; }
-    $("#aiprob").style.display="block";
-    $("#aiprob").innerHTML=`<h3>🤖 AI도 이런 문제를 예상했어요 <small>(내 생각과 비교해 봐요)</small></h3><div class="reason" style="background:var(--accent2);border-color:#b7d6c3"><ol style="margin:0;padding-left:20px">${S2.aiProblems.map(p=>`<li>${esc(plain(p))}</li>`).join("")}</ol></div>`;
-  };
   const open=()=>{
-    S2.opened=true; $("#lock").disabled=true; $("#mine").disabled=true; showAi(); $("#work").style.display="grid";
+    S2.opened=true; $("#lock").disabled=true; $("#mine").disabled=true; $("#work").style.display="grid";
     AI.init().then(()=>{ $("#aimode").textContent=AI.isLive()?"":"※ 지금은 연습 모드예요."; });
     if(!f.problem&&S2.myProblems) f.problem=S2.myProblems.split(/\r?\n/)[0].slice(0,80);
     $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]); draw();
@@ -191,18 +185,7 @@ function lesson2Step3(v){
   };
   $("#lock").onclick=async()=>{
     const t=$("#mine").value.trim(); if(t.length<5){ toast("내 생각을 조금 더 적어 주세요 ✏️"); return; }
-    S2.myProblems=t; $("#lock").disabled=true; $("#mine").disabled=true;
-    const q=[{role:"user",text:`(주제는 반드시 '${d.title}'입니다. 이 숫자가 ${T}년에 ${fmt(S2.model.at(T))}${d.unit} 정도가 되면 우리 동네에 생길 수 있는 문제를 초등학생이 이해할 쉬운 말로 3가지 예상해 주세요. JSON만 답하세요: {"problems":["문제1(40자 이내)","문제2","문제3"]})`}];
-    try{
-      await AI.init();
-      if(!AI.isLive()) throw new Error("demo");
-      const raw=await AI.ask(q,ctx2(),{json:true}); const j=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
-      S2.aiProblems=(j.problems||[]).slice(0,3);
-    }catch(e){
-      if(e.code==="bad_code"){ toast(BAD); $("#lock").disabled=false; $("#mine").disabled=false; return; }
-      console.error(e); S2.aiProblems=[];
-    }
-    open();
+    S2.myProblems=t; open();
   };
   $("#form").onsubmit=e=>{ e.preventDefault(); const t=inp.value.trim(); if(!t) return;
     if(BAD_WORDS.test(t)){ add("note","우리 동네 이야기로 돌아가 볼까요? 고운 말을 써 주세요 🙂"); inp.value=""; return; }
