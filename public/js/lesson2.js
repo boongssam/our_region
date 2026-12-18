@@ -53,6 +53,8 @@ function fitModel(rows,dec=0){
   const last=rows[n-1].year;
   return { kind, desc:FORECASTERS[kind].desc, err, at:y=>y<=last?v[n-1]:Math.max(0,Math.round(f(y-last)*q)/q) };
 }
+// 받침이 있으면 a, 없으면 b (한글이 아니면 a)
+const josa=(w,a,b)=>{ const t=String(w).trim().replace(/㎥$/,"미터"); const c=t.slice(-1).charCodeAt(0); return (c>=0xAC00&&c<=0xD7A3) ? ((c-0xAC00)%28?a:b) : a; };
 const fmt = n => Number(n).toLocaleString("ko-KR",{maximumFractionDigits:2});
 const rnd = n => { const p=10**((S2.ds&&S2.ds.decimals)||0); return Math.round(n*p)/p; };
 const ctx2 = () => {
@@ -92,7 +94,7 @@ function lesson2Step2(v){
   document.body.classList.remove("noscroll");
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
-    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 AI 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
+    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}${josa(d.unit,'이','가')} 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 AI 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
     <div class="card" id="chartcard"><div class="row" style="margin:0 0 6px;justify-content:flex-end"><button class="ghost" id="big" type="button">🔍 크게 보기</button></div><div class="chartbox" id="cbox"><canvas id="c"></canvas></div><p class="small" id="bighint" style="display:none">그래프 위의 점을 누르거나 갖다 대면 숫자가 보여요.</p></div>
     <div class="card"><h2>1. 내 예상은?</h2>
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
@@ -126,7 +128,7 @@ function lesson2Step2(v){
   };
   const askCmp=()=>{
     $("#cmp").style.display="block";
-    $("#cmp").innerHTML=`<h2>2. AI 예측과 비교</h2><p>내 예상 <b>${fmt(S2.guess)}${d.unit}</b>을(를) 적었어요. 👍 내 생각이 정리되면 AI 예측을 열어서 비교해 봐요.</p>
+    $("#cmp").innerHTML=`<h2>2. AI 예측과 비교</h2><p>내 예상 <b>${fmt(S2.guess)}${d.unit}</b>${josa(d.unit,'을','를')} 적었어요. 👍 내 생각이 정리되면 AI 예측을 열어서 비교해 봐요.</p>
       <div class="row"><button id="reveal">🤖 AI 예측 열어 보기</button><button class="ghost" id="redo">✏️ 내 예상 고치기</button></div>`;
     $("#next").disabled=true; renderSteps();
     $("#reveal").onclick=()=>{ S2.showModel=true; draw(); showCmp(); };
@@ -151,9 +153,9 @@ function drawCard2(cv){
 /* ---------- 3단계: 문제와 해결방안 찾기 ---------- */
 function lesson2Step3(v){
   const d=S2.ds, T=S2.target;
-  v.innerHTML = `<h1>🧭 ③ 문제와 해결방안 찾아보기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}은(는) ${fmt(S2.guess)}${d.unit}이에요. 이렇게 되면 어떤 일이 생길까요?</p>
+  v.innerHTML = `<h1>🧭 ③ 문제와 해결방안 찾아보기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}${josa(d.title,'은','는')} ${fmt(S2.guess)}${d.unit}${josa(d.unit,'이에요','예요')}. 이렇게 되면 어떤 일이 생길까요?</p>
     <div class="mission"><b>이번 시간 미션</b> · ① 먼저 <b>내 생각</b>을 적어요 → ② AI 친구와 이야기하며 <b>문제를 정하고 해결 방법</b>을 찾아요 → ③ <b>한 장 카드</b>로 확정해요.</div>
-    <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="예) 학생이 줄어서 반이 합쳐질 수 있어요.">${esc(S2.myProblems)}</textarea>
+    <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="${esc(d.hint||"이 숫자가 달라지면 우리 동네에 어떤 일이 생길지 내 생각을 적어요.")}">${esc(S2.myProblems)}</textarea>
       <div class="row"><button id="lock">내 생각 확정하고 AI 친구와 이야기하기</button></div>
       <div id="aiprob" style="display:none;margin-top:10px"></div></div>
     <div class="split" id="work" style="display:none"><div class="card"><h2>2. AI 친구와 이야기해요</h2>
