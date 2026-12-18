@@ -54,7 +54,7 @@ function fitModel(rows,dec=0){
   return { kind, desc:FORECASTERS[kind].desc, err, at:y=>y<=last?v[n-1]:Math.max(0,Math.round(f(y-last)*q)/q) };
 }
 // 받침이 있으면 a, 없으면 b (한글이 아니면 a)
-const josa=(w,a,b)=>{ const t=String(w).trim().replace(/㎥$/,"미터"); const c=t.slice(-1).charCodeAt(0); return (c>=0xAC00&&c<=0xD7A3) ? ((c-0xAC00)%28?a:b) : a; };
+const josa=(w,a,b)=>{ const t=String(w).trim().replace(/㎥$/,"미터").replace(/%$/,"퍼센트"); const c=t.slice(-1).charCodeAt(0); return (c>=0xAC00&&c<=0xD7A3) ? ((c-0xAC00)%28?a:b) : a; };
 const fmt = n => Number(n).toLocaleString("ko-KR",{maximumFractionDigits:2});
 const rnd = n => { const p=10**((S2.ds&&S2.ds.decimals)||0); return Math.round(n*p)/p; };
 const ctx2 = () => {
