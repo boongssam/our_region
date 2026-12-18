@@ -11,12 +11,47 @@ async function loadManifest(){
 function parseCsv(t){
   return t.trim().split(/\r?\n/).slice(1).map(l=>l.split(",")).map(([y,v])=>({year:+y,value:+v})).filter(r=>r.year&&!isNaN(r.value));
 }
-// 최소제곱 직선 (연도 → 값)
-function linfit(rows,dec=0){
-  const n=rows.length, sx=rows.reduce((a,r)=>a+r.year,0), sy=rows.reduce((a,r)=>a+r.value,0);
-  const sxx=rows.reduce((a,r)=>a+r.year*r.year,0), sxy=rows.reduce((a,r)=>a+r.year*r.value,0);
-  const a=(n*sxy-sx*sy)/(n*sxx-sx*sx), b=(sy-a*sx)/n;
-  const p=10**dec; return {a,b,at:y=>Math.max(0,Math.round((a*y+b)*p)/p)};
+// AI 예측: 지난 숫자로 여러 모양(직선·최근 흐름·점점 느려지는 곡선)을 만들어 보고,
+// 가장 최근 해를 맞혀 보는 시험(백테스트)에서 오차가 작은 모양을 고릅니다.
+function olsFit(xs,vs){
+  const m=xs.length, mx=xs.reduce((a,b)=>a+b,0)/m, my=vs.reduce((a,b)=>a+b,0)/m;
+  let sxx=0,sxy=0; xs.forEach((x,i)=>{ sxx+=(x-mx)*(x-mx); sxy+=(x-mx)*(vs[i]-my); });
+  const a=sxx?sxy/sxx:0; return {a,b:my-a*mx};
+}
+const FORECASTERS={
+  line:{ desc:"지난 숫자가 변해 온 속도를 그대로 이어서 쭉 계산했어요.",
+    make:v=>{ const {a,b}=olsFit(v.map((_,i)=>i),v); return h=>a*(v.length-1+h)+b; } },
+  recent:{ desc:"최근 몇 해의 변화가 더 중요하다고 보고, 최근 흐름을 이어서 계산했어요.",
+    make:v=>{ const k=Math.min(5,v.length), s=v.slice(-k), {a,b}=olsFit(s.map((_,i)=>i),s); return h=>a*(k-1+h)+b; } },
+  curve:{ desc:"변하는 속도가 점점 느려지는 모양을 찾아서 곡선으로 계산했어요.",
+    make:v=>{
+      let best=null;
+      for(const al of [.3,.5,.7,.9]) for(const be of [.1,.3,.5]) for(const ph of [.8,.9,.95]){
+        let l=v[0], b=v.length>1?v[1]-v[0]:0, sse=0;
+        for(let i=1;i<v.length;i++){ const f=l+ph*b; sse+=(v[i]-f)**2; const ln=al*v[i]+(1-al)*f; b=be*(ln-l)+(1-be)*ph*b; l=ln; }
+        if(!best||sse<best.sse) best={sse,l,b,ph};
+      }
+      return h=>{ let g=0,p=1; for(let i=1;i<=h;i++){ p*=best.ph; g+=p; } return best.l+g*best.b; };
+    } },
+};
+function fitModel(rows,dec=0){
+  const v=rows.map(r=>r.value), n=v.length, q=10**dec;
+  const scale=v.reduce((a,b)=>a+Math.abs(b),0)/n||1;
+  const err={};
+  for(const [k,F] of Object.entries(FORECASTERS)){
+    let s=0,c=0;
+    for(let t=Math.max(3,n-3);t<n;t++){ const f=F.make(v.slice(0,t)); for(let h=1;h<=2&&t+h-1<n;h++){ s+=Math.abs(f(h)-v[t+h-1]); c++; } }
+    err[k]=c?s/c/scale:Infinity;
+  }
+  // 10년 뒤 값이 지난 값의 범위를 너무 벗어나는 모양(예: 0이 되거나 몇 배로 폭증)은 제외
+  const lo=Math.min(...v), hi=Math.max(...v);
+  const sane=k=>{ const x=FORECASTERS[k].make(v)(10); return x>=lo*0.4 && x<=hi*2.5; };
+  let kind=null;
+  for(const k of ["curve","line","recent"]){ if(!sane(k)) continue; if(kind===null || err[k]<err[kind]*0.9) kind=k; }
+  if(kind===null) kind="curve";
+  const f=FORECASTERS[kind].make(v);
+  const last=rows[n-1].year;
+  return { kind, desc:FORECASTERS[kind].desc, err, at:y=>y<=last?v[n-1]:Math.max(0,Math.round(f(y-last)*q)/q) };
 }
 const fmt = n => Number(n).toLocaleString("ko-KR",{maximumFractionDigits:2});
 const rnd = n => { const p=10**((S2.ds&&S2.ds.decimals)||0); return Math.round(n*p)/p; };
@@ -25,7 +60,7 @@ const ctx2 = () => {
   return `학생이 고른 데이터: ${d.title} (단위: ${d.unit}, 출처: ${d.source})
 지난 ${S2.rows.length}년 값: ${S2.rows.map(r=>r.year+"년 "+r.value).join(", ")}
 ${S2.target}년 학생의 예상: ${S2.guess}${d.unit}
-${S2.target}년 컴퓨터 예측 모델(직선 추세) 값: ${S2.model.at(S2.target)}${d.unit}
+${S2.target}년 AI 예측값: ${S2.model.at(S2.target)}${d.unit} (계산 방식: ${S2.model.desc})
 ${S2.myProblems?`학생이 예상한 앞으로의 문제: ${S2.myProblems}`:""}
 수업 목표: 이 숫자 변화가 우리 동네에 어떤 문제를 만들 수 있을지 학생이 예상하고, 그 문제를 미리 막는 방법을 스스로 생각하도록 질문으로 돕는다. 학생이 만 10세임을 기억한다.`;
 };
@@ -45,7 +80,7 @@ async function lesson2Step1(v){
   $$(".dsc").forEach(b=>b.onclick=async()=>{
     const d=m.datasets.find(x=>x.id===b.dataset.id);
     const rows=parseCsv(await (await fetch("data/"+d.file)).text());
-    Object.assign(S2,{ds:d,rows,guess:null,showModel:false,model:linfit(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
+    Object.assign(S2,{ds:d,rows,guess:null,showModel:false,model:fitModel(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
     $$(".dsc").forEach(x=>x.classList.toggle("sel",x===b)); $("#next").disabled=false; renderSteps();
   });
   $("#next").onclick=()=>go("2/2");
@@ -57,7 +92,7 @@ function lesson2Step2(v){
   document.body.classList.remove("noscroll");
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
-    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 컴퓨터 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
+    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 AI 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
     <div class="card" id="chartcard"><div class="row" style="margin:0 0 6px;justify-content:flex-end"><button class="ghost" id="big" type="button">🔍 크게 보기</button></div><div class="chartbox" id="cbox"><canvas id="c"></canvas></div><p class="small" id="bighint" style="display:none">그래프 위의 점을 누르거나 갖다 대면 숫자가 보여요.</p></div>
     <div class="card"><h2>1. 내 예상은?</h2>
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
@@ -72,17 +107,17 @@ function lesson2Step2(v){
     if(chart2) chart2.destroy();
     const ds=[{label:"지난 기록",data:past,borderColor:"#1d4e89",backgroundColor:"#1d4e89",tension:.2}];
     if(S2.guess!=null){ ds.push({label:"내 예상",data:labels.map(y=>y===T?S2.guess:null),borderColor:"#b5532a",backgroundColor:"#b5532a",pointRadius:8,pointStyle:"star",showLine:false}); }
-    if(S2.showModel){ ds.push({label:"컴퓨터 예측(추세선)",data:labels.map(y=>y>=last.year?S2.model.at(y):null),borderColor:"#2f6f4f",borderDash:[6,6],pointRadius:3,tension:0}); }
+    if(S2.showModel){ ds.push({label:"AI 예측",data:labels.map(y=>y>=last.year?S2.model.at(y):null),borderColor:"#2f6f4f",borderDash:[6,6],pointRadius:3,tension:0}); }
     Chart.defaults.font.family='"Malgun Gothic",sans-serif'; Chart.defaults.font.size=14;
     chart2=new Chart($("#c"),{type:"line",data:{labels,datasets:ds},options:{maintainAspectRatio:false,spanGaps:false}});
   };
   const showCmp=()=>{
     const m=S2.model.at(T), diff=rnd(S2.guess-m), pct=m?Math.round(Math.abs(diff)/m*100):0;
-    const verdict = pct<=5 ? "컴퓨터 예측과 거의 비슷해요! 👏" : (diff>0 ? `컴퓨터 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 많게 봤어요.` : `컴퓨터 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 적게 봤어요.`);
+    const verdict = pct<=5 ? "AI 예측과 거의 비슷해요! 👏" : (diff>0 ? `AI 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 많게 봤어요.` : `AI 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 적게 봤어요.`);
     $("#cmp").style.display="block";
-    $("#cmp").innerHTML=`<h2>2. 컴퓨터 예측과 비교</h2>
-      <div class="stats"><div class="stat"><b>${fmt(S2.guess)}</b>내 예상 (${T}년)</div><div class="stat"><b>${fmt(m)}</b>컴퓨터 예측 (${T}년)</div><div class="stat"><b>${diff>=0?"+":"-"}${fmt(Math.abs(diff))}</b>차이</div></div>
-      <p><b>${verdict}</b></p><p class="small">컴퓨터 예측은 지난 ${S2.rows.length}년의 변화를 <u>곧은 선으로 이어서</u> 계산한 거예요. 실제로는 정책이나 아파트 건설 같은 일로 달라질 수 있어요.</p>`;
+    $("#cmp").innerHTML=`<h2>2. AI 예측과 비교</h2>
+      <div class="stats"><div class="stat"><b>${fmt(S2.guess)}</b>내 예상 (${T}년)</div><div class="stat"><b>${fmt(m)}</b>AI 예측 (${T}년)</div><div class="stat"><b>${diff>=0?"+":"-"}${fmt(Math.abs(diff))}</b>차이</div></div>
+      <p><b>${verdict}</b></p><p class="small">AI는 지난 ${S2.rows.length}년의 변화를 보고 <u>${esc(S2.model.desc)}</u> 실제로는 정책이나 아파트 건설 같은 일로 달라질 수 있어요.</p>`;
     $("#next").disabled=false; renderSteps();
   };
   $("#lock").onclick=()=>{
@@ -91,8 +126,8 @@ function lesson2Step2(v){
   };
   const askCmp=()=>{
     $("#cmp").style.display="block";
-    $("#cmp").innerHTML=`<h2>2. 컴퓨터 예측과 비교</h2><p>내 예상 <b>${fmt(S2.guess)}${d.unit}</b>을(를) 적었어요. 👍 내 생각이 정리되면 컴퓨터 예측을 열어서 비교해 봐요.</p>
-      <div class="row"><button id="reveal">🤖 컴퓨터 예측 열어 보기</button><button class="ghost" id="redo">✏️ 내 예상 고치기</button></div>`;
+    $("#cmp").innerHTML=`<h2>2. AI 예측과 비교</h2><p>내 예상 <b>${fmt(S2.guess)}${d.unit}</b>을(를) 적었어요. 👍 내 생각이 정리되면 AI 예측을 열어서 비교해 봐요.</p>
+      <div class="row"><button id="reveal">🤖 AI 예측 열어 보기</button><button class="ghost" id="redo">✏️ 내 예상 고치기</button></div>`;
     $("#next").disabled=true; renderSteps();
     $("#reveal").onclick=()=>{ S2.showModel=true; draw(); showCmp(); };
     $("#redo").onclick=()=>{ S2.guess=null; $("#cmp").style.display="none"; draw(); $("#guess").focus(); renderSteps(); };
