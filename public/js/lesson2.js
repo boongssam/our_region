@@ -146,7 +146,7 @@ function lesson2Step2(v){
     $("#cmp").innerHTML=`<h2>2. AI 예측과 비교</h2><p>내 예상 <b>${fmt(S2.guess)}${d.unit}</b>${josa(d.unit,'을','를')} 적었어요. 👍 내 생각이 정리되면 AI 예측을 열어서 비교해 봐요.</p>
       <div class="row"><button id="reveal">🤖 AI 예측 열어 보기</button><button class="ghost" id="redo">✏️ 내 예상 고치기</button></div>`;
     $("#next").disabled=true; renderSteps();
-    $("#reveal").onclick=()=>{ S2.showModel=true; draw(); showCmp(); };
+    $("#reveal").onclick=()=>{ S2.showModel=true; zl=0; draw(); showCmp(); };
     $("#redo").onclick=()=>{ S2.guess=null; $("#cmp").style.display="none"; draw(); $("#guess").focus(); renderSteps(); };
   };
   draw(); if(S2.guess!=null){ if(S2.showModel){ draw(); showCmp(); } else askCmp(); }
