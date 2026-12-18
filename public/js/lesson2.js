@@ -97,7 +97,7 @@ function lesson2Step2(v){
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
     <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}${josa(d.unit,'이','가')} 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 AI 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
-    <div class="card" id="chartcard"><div class="row" style="margin:0 0 6px;justify-content:flex-end"><button class="ghost" id="big" type="button">🔍 크게 보기</button></div><div class="chartbox" id="cbox"><canvas id="c"></canvas></div><p class="small" id="bighint" style="display:none">그래프 위의 점을 누르거나 갖다 대면 숫자가 보여요.</p></div>
+    <div class="card" id="chartcard"><div class="row" style="margin:0 0 6px;justify-content:flex-end;align-items:center"><span class="small" id="zlab" style="margin-right:4px"></span><button class="ghost" id="zout" type="button" title="전체 흐름 보기">➖ 축소</button><button class="ghost" id="zin" type="button" title="변화를 자세히 보기">➕ 확대</button><button class="ghost" id="big" type="button">🔍 크게 보기</button></div><div class="chartbox" id="cbox"><canvas id="c"></canvas></div><p class="small" id="bighint" style="display:none">그래프 위의 점을 누르거나 갖다 대면 숫자가 보여요.</p></div>
     <div class="card"><h2>1. 내 예상은?</h2>
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
       <button id="lock">내 예상 확정하기</button></div><p class="small">앞 그래프의 흐름을 보고 생각해 보세요. 늘어날까요, 줄어들까요? 얼마나 빨리요?</p></div>
@@ -107,14 +107,27 @@ function lesson2Step2(v){
   $("#big").onclick=()=>{ const on=$("#chartcard").classList.toggle("bigchart"); document.body.classList.toggle("noscroll",on); $("#big").textContent=on?"✖ 작게 보기":"🔍 크게 보기"; $("#bighint").style.display=on?"block":"none"; if(chart2) setTimeout(()=>chart2.resize(),50); };
   const labels=[]; for(let y=first.year;y<=T;y++) labels.push(y);
   const past=labels.map(y=>{const r=S2.rows.find(x=>x.year===y);return r?r.value:null});
+  // 확대·축소: 세로 눈금 범위를 5단계로 조절 (0단계=0부터 전체 흐름, 4단계=값이 움직인 부분만 자세히)
+  let zl=0; const ZMAX=4;
+  const yRange=()=>{
+    const vals=past.filter(x=>x!=null); if(S2.guess!=null) vals.push(S2.guess);
+    const lo=Math.min(...vals), hi=Math.max(...vals), pad=Math.max((hi-lo)*0.15,hi*0.002,0.5);
+    const fullMax=hi*1.15, tMin=lo-pad, tMax=hi+pad, t=zl/ZMAX;
+    const dec=(S2.ds.decimals||0)>0, f=x=>dec?Math.round(x*10)/10:Math.round(x);
+    return {min:f(tMin*t), max:f(fullMax+(tMax-fullMax)*t)};
+  };
+  const zlabels=["전체 흐름 보기","조금 확대","확대","많이 확대","자세히 보기"];
   const draw=()=>{
     if(chart2) chart2.destroy();
+    $("#zlab").textContent=zlabels[zl]; $("#zout").disabled=zl===0; $("#zin").disabled=zl===ZMAX;
     const ds=[{label:"지난 기록",data:past,borderColor:"#1d4e89",backgroundColor:"#1d4e89",tension:0}];
     if(S2.guess!=null){ ds.push({label:"내 예상",data:labels.map(y=>y===T?S2.guess:null),borderColor:"#b5532a",backgroundColor:"#b5532a",pointRadius:8,pointStyle:"star",showLine:false}); }
     if(S2.showModel){ ds.push({label:"AI 예측",data:labels.map(y=>y>=last.year?S2.model.at(y):null),borderColor:"#2f6f4f",borderDash:[6,6],pointRadius:3,tension:0}); }
     Chart.defaults.font.family='"Malgun Gothic",sans-serif'; Chart.defaults.font.size=14;
-    chart2=new Chart($("#c"),{type:"line",data:{labels,datasets:ds},options:{maintainAspectRatio:false,spanGaps:false,scales:{y:{beginAtZero:true}}}});
+    chart2=new Chart($("#c"),{type:"line",data:{labels,datasets:ds},options:{maintainAspectRatio:false,spanGaps:false,scales:{y:{min:yRange().min,max:yRange().max}}}});
   };
+  $("#zin").onclick=()=>{ if(zl<ZMAX){ zl++; draw(); } };
+  $("#zout").onclick=()=>{ if(zl>0){ zl--; draw(); } };
   const showCmp=()=>{
     const m=S2.model.at(T), diff=rnd(S2.guess-m), pct=m?Math.round(Math.abs(diff)/m*100):0;
     const verdict = pct<=5 ? "AI 예측과 거의 비슷해요! 👏" : (diff>0 ? `AI 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 많게 봤어요.` : `AI 예측보다 ${fmt(Math.abs(diff))}${d.unit} 더 적게 봤어요.`);
