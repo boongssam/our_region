@@ -169,12 +169,10 @@ function drawCard2(cv){
 function lesson2Step3(v){
   const d=S2.ds, T=S2.target;
   v.innerHTML = `<h1>🧭 ③ 문제와 해결방안 찾아보기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}${josa(d.title,'은','는')} ${fmt(S2.guess)}${d.unit}${josa(d.unit,'이에요','예요')}. 이렇게 되면 어떤 일이 생길까요?</p>
-    <div class="mission"><b>이번 시간 미션</b> · ① 먼저 <b>내 생각</b>을 적어요 → ② AI 친구와 이야기하며 <b>문제를 정하고 해결 방법</b>을 찾아요 → ③ <b>한 장 카드</b>로 확정해요.</div>
-    <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="${esc(d.hint||"이 숫자가 달라지면 우리 동네에 어떤 일이 생길지 내 생각을 적어요.")}">${esc(S2.myProblems)}</textarea>
-      <div class="row"><button id="lock">내 생각 확정하고 AI 친구와 이야기하기</button></div></div>
-    <div class="split" id="work" style="display:none"><div class="card"><h2>2. AI 친구와 이야기해요</h2>
+    <div class="mission"><b>이번 시간 미션</b> · ① AI 친구와 이야기하며 <b>내 생각을 말하고 문제를 정해요</b> → ② <b>해결 방법</b>을 찾아요 → ③ <b>한 장 카드</b>로 확정해요.</div>
+    <div class="split" id="work"><div class="card"><h2>1. AI 친구와 이야기해요</h2>
       <div class="chat"><div class="msgs" id="msgs"></div><form class="chatin" id="form"><input type="text" id="inp" placeholder="내 생각을 적어요" autocomplete="off"><button id="send">보내기</button></form></div><p class="small" id="aimode"></p></div>
-    <div class="card"><h2>3. 한 장 카드로 확정해요</h2><h3>가장 걱정되는 문제</h3><textarea id="prob" placeholder="이야기해서 정한 문제를 한두 문장으로"></textarea>
+    <div class="card"><h2>2. 한 장 카드로 확정해요</h2><h3>가장 걱정되는 문제</h3><textarea id="prob" placeholder="이야기해서 정한 문제를 한두 문장으로"></textarea>
       <h3>미리 막는 방법 3가지</h3><input type="text" id="i1" placeholder="1. 우리가 할 수 있는 일"><div style="height:6px"></div><input type="text" id="i2" placeholder="2. 학교나 친구들과 함께할 일"><div style="height:6px"></div><input type="text" id="i3" placeholder="3. 어른들께 부탁하고 싶은 일">
       <div class="row"><button class="ghost" id="sum">✨ AI 대화에서 정리해 오기</button><button id="dl">📥 카드 저장 (PNG)</button></div><canvas id="card" width="1280" height="720" style="width:100%;margin-top:12px"></canvas></div></div>
     <div class="row"><button class="ghost" id="back">← 이전</button></div>`;
@@ -191,16 +189,11 @@ function lesson2Step3(v){
   const f=S2.card;
   const draw=()=>drawCard2($("#card"));
   const open=()=>{
-    S2.opened=true; $("#lock").disabled=true; $("#mine").disabled=true; $("#work").style.display="grid";
+    S2.opened=true;
     AI.init().then(()=>{ $("#aimode").textContent=AI.isLive()?"":"※ 지금은 연습 모드예요."; });
-    if(!f.problem&&S2.myProblems) f.problem=S2.myProblems.split(/\r?\n/)[0].slice(0,80);
     $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]); draw();
-    if(!S2.chat.length){ S2.chat=[{role:"user",text:"(학생이 자신이 예상한 문제를 바탕으로 해결 방법을 찾으려고 합니다. 먼저 학생이 쓴 문제 중 가장 걱정되는 것이 무엇인지, 왜 그런지 묻는 첫 질문을 해 주세요. 답을 알려 주지 말고 질문으로 시작합니다.)"}]; turn(); }
+    if(!S2.chat.length){ S2.chat=[{role:"user",text:"(학생이 자기가 예상한 숫자를 바탕으로 우리 동네에 어떤 문제가 생길지 생각하고, 해결 방법을 찾으려고 합니다. 먼저 이 숫자가 이렇게 되면 우리 동네에 어떤 일이 생길 것 같은지 묻는 쉬운 첫 질문을 해 주세요. 답을 알려 주지 말고 질문으로 시작합니다.)"}]; turn(); }
     else S2.chat.slice(1).forEach(m=>add(m.role==="model"?"ai":"me",m.text));
-  };
-  $("#lock").onclick=async()=>{
-    const t=$("#mine").value.trim(); if(t.length<5){ toast("내 생각을 조금 더 적어 주세요 ✏️"); return; }
-    S2.myProblems=t; open();
   };
   $("#form").onsubmit=e=>{ e.preventDefault(); const t=inp.value.trim(); if(!t) return;
     if(BAD_WORDS.test(t)){ add("note","우리 동네 이야기로 돌아가 볼까요? 고운 말을 써 주세요 🙂"); inp.value=""; return; }
@@ -219,7 +212,7 @@ function lesson2Step3(v){
     $("#sum").disabled=false;
   };
   $("#dl").onclick=()=>{ draw(); const a=document.createElement("a"); a.download=`예방카드_${S.group||"우리모둠"}.png`; a.href=$("#card").toDataURL("image/png"); a.click(); };
-  if(S2.opened) open();
+  open();
 }
 
 L2.steps = [
