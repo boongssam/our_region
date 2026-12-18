@@ -179,7 +179,7 @@ function lesson2Step3(v){
   const showAi=()=>{
     if(!S2.aiProblems.length){ if(AI.isLive()){ $("#aiprob").style.display="block"; $("#aiprob").innerHTML=`<p class="small">AI의 예상 문제를 불러오지 못했어요. 괜찮아요, 내 생각으로 AI 친구와 이야기를 시작해 봐요.</p>`; } return; }
     $("#aiprob").style.display="block";
-    $("#aiprob").innerHTML=`<h3>🤖 AI도 이런 문제를 예상했어요 <small>(내 생각과 비교해 봐요)</small></h3><div class="reason" style="background:var(--accent2);border-color:#b7d6c3"><ol style="margin:0;padding-left:20px">${S2.aiProblems.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>`;
+    $("#aiprob").innerHTML=`<h3>🤖 AI도 이런 문제를 예상했어요 <small>(내 생각과 비교해 봐요)</small></h3><div class="reason" style="background:var(--accent2);border-color:#b7d6c3"><ol style="margin:0;padding-left:20px">${S2.aiProblems.map(p=>`<li>${esc(plain(p))}</li>`).join("")}</ol></div>`;
   };
   const open=()=>{
     S2.opened=true; $("#lock").disabled=true; $("#mine").disabled=true; showAi(); $("#work").style.display="grid";

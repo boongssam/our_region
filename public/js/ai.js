@@ -1,5 +1,12 @@
 // AI 연결: 브라우저 → /api/chat (Firebase 함수) → Claude. 키는 서버에만 있습니다.
 // 서버가 없는 로컬 미리보기에서는 '연습 모드'(미리 정한 질문)로 동작합니다.
+// 말풍선에 별표(**), 샵(#) 같은 마크다운 기호가 그대로 보이지 않게 정리
+function plain(t){
+  return String(t||"")
+    .replace(/\*\*(.+?)\*\*/gs,"$1").replace(/__(.+?)__/gs,"$1")
+    .replace(/^\s*[*-]\s+/gm,"• ").replace(/^#{1,6}\s+/gm,"")
+    .replace(/\*(?=\S)(.+?)(?<=\S)\*/gs,"$1").replace(/`/g,"");
+}
 const AI = (() => {
   let live = false, probed = null;
   const DEMO = [
@@ -28,7 +35,8 @@ const AI = (() => {
     });
     if (r.status === 401) throw Object.assign(new Error("bad_code"), { code: "bad_code" });
     if (!r.ok) { let d = ""; try { d = (await r.json()).detail || ""; } catch {} throw Object.assign(new Error("ai_failed"), { detail: d }); }
-    return (await r.json()).text;
+    const text=(await r.json()).text;
+    return opts.json ? text : plain(text);
   }
   return { init, ask, isLive: () => live };
 })();
