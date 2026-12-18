@@ -70,6 +70,7 @@ const sourceBanner = () => { const d=S2.ds; return d ? `<div class="reason" styl
 
 /* ---------- 1단계: 데이터 고르기 ---------- */
 async function lesson2Step1(v){
+  AI.init();
   v.innerHTML = `<h1>🗂️ ① 분석할 데이터 고르기</h1><p class="lead">우리 동네에 대해 궁금한 숫자를 하나 골라 보세요.</p>
     <div class="mission"><b>이번 시간 미션</b> · 지난 10년 동안 변한 숫자를 보고, 10년 뒤에는 어떻게 될지 생각해 봐요.</div><div class="card"><h3>수업 코드 <small>(선생님이 알려 주는 코드 — AI 친구와 이야기할 때 필요해요)</small></h3>
     <input type="text" id="code" placeholder="선생님이 알려 준 코드" value="${esc(sessionStorage.getItem("class-code")||"")}" autocomplete="off"></div><div id="box">불러오는 중…</div>`;
@@ -91,6 +92,7 @@ async function lesson2Step1(v){
 /* ---------- 2단계: 숫자 예상 ---------- */
 let chart2;
 function lesson2Step2(v){
+  AI.init(); // 서버를 미리 깨워 두어, 다음 단계에서 AI 친구가 더 빨리 대답하게 해요
   document.body.classList.remove("noscroll");
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
