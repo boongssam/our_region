@@ -41,7 +41,7 @@ function home(v){
       <a class="btn" href="#/1/1">수업 1 시작 →</a></div>
     <div class="card"><div style="font-size:40px">🔮</div><h2>수업 2 · 10년 뒤 우리 동네</h2>
       <p>공공데이터로 우리 동네를 살펴보고, 앞으로 생길 문제를 예상해서 미리 막는 방법을 찾아요.</p>
-      <ol class="small"><li>데이터 고르기</li><li>10년 뒤 숫자 예상</li><li>앞으로의 문제 예상</li><li>예방 방법 대화하기</li></ol>
+      <ol class="small"><li>데이터 고르기</li><li>10년 뒤 숫자 예상</li><li>문제와 해결방안 찾기 (AI 친구와 대화 → 한 장 카드)</li></ol>
       <a class="btn ghost" href="#/2/1">수업 2 시작 →</a></div>
   </div>`;
 }

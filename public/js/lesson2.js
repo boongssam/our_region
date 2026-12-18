@@ -63,7 +63,7 @@ function lesson2Step2(v){
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
       <button id="lock">내 예상 확정하기</button></div><p class="small">앞 그래프의 흐름을 보고 생각해 보세요. 늘어날까요, 줄어들까요? 얼마나 빨리요?</p></div>
     <div class="card" id="cmp" style="display:none"></div>
-    <div class="row"><button class="ghost" id="back">← 이전</button><button id="next" disabled>다음: 문제 예상하기 →</button></div>`;
+    <div class="row"><button class="ghost" id="back">← 이전</button><button id="next" disabled>다음: 문제와 해결방안 찾기 →</button></div>`;
   $("#back").onclick=()=>go("2/1"); $("#next").onclick=()=>go("2/3");
   $("#big").onclick=()=>{ const on=$("#chartcard").classList.toggle("bigchart"); document.body.classList.toggle("noscroll",on); $("#big").textContent=on?"✖ 작게 보기":"🔍 크게 보기"; $("#bighint").style.display=on?"block":"none"; if(chart2) setTimeout(()=>chart2.resize(),50); };
   const labels=[]; for(let y=first.year;y<=T;y++) labels.push(y);
@@ -100,43 +100,7 @@ function lesson2Step2(v){
   draw(); if(S2.guess!=null){ if(S2.showModel){ draw(); showCmp(); } else askCmp(); }
 }
 
-/* ---------- 3단계: 문제 예상 ---------- */
-function lesson2Step3(v){
-  const d=S2.ds, T=S2.target;
-  v.innerHTML = `<h1>🤔 ③ ${T}년, 우리 동네에 생길 문제 예상하기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}은(는) ${fmt(S2.guess)}${d.unit}이에요. 이렇게 되면 어떤 일이 생길까요?</p>
-    <div class="mission"><b>이번 시간 미션</b> · 먼저 <b>내 생각</b>을 적고, 그다음 AI 친구가 예상한 문제와 비교해 봐요.</div>
-    <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="예) 학생이 줄어서 반이 합쳐질 수 있어요.">${esc(S2.myProblems)}</textarea>
-      <div class="row"><button id="lock">내 생각 확정하고 AI 생각 보기</button></div></div>
-    <div class="card" id="ai" style="display:none"></div>
-    <div class="row"><button class="ghost" id="back">← 이전</button><button id="next" disabled>다음: 예방 방법 찾기 →</button></div>`;
-  $("#back").onclick=()=>go("2/2"); $("#next").onclick=()=>go("2/4");
-  const show=()=>{
-    $("#ai").style.display="block";
-    $("#ai").innerHTML=`<h2>2. 내 생각 vs AI의 생각</h2><div class="split"><div><h3>🙋 내가 쓴 것</h3><div class="reason" style="background:#e6eefb;border-color:#b9cdee;white-space:pre-wrap">${esc(S2.myProblems)}</div></div>
-      <div><h3>🤖 AI가 예상한 것</h3><div class="reason" style="background:var(--accent2);border-color:#b7d6c3"><ol style="margin:0;padding-left:20px">${S2.aiProblems.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div></div></div>
-      <h3>비교해 보세요</h3><textarea id="ref" placeholder="같은 점과 다른 점을 적어 보세요. AI가 말한 것 중 새롭게 알게 된 것은 무엇인가요?">${esc(S2.reflect)}</textarea>`;
-    $("#ref").oninput=e=>{S2.reflect=e.target.value; $("#next").disabled=!S2.reflect.trim(); renderSteps();};
-    $("#next").disabled=!S2.reflect.trim();
-  };
-  $("#lock").onclick=async()=>{
-    const t=$("#mine").value.trim(); if(t.length<5){ toast("내 생각을 조금 더 적어 주세요 ✏️"); return; }
-    S2.myProblems=t; $("#lock").disabled=true; $("#mine").disabled=true;
-    const q=[{role:"user",text:`(위 자료를 바탕으로 ${T}년에 우리 동네에 생길 수 있는 문제를 초등학생이 이해할 쉬운 말로 3가지 예상해 주세요. JSON만 답하세요: {"problems":["문제1(40자 이내)","문제2","문제3"]})`}];
-    try{
-      await AI.init();
-      if(!AI.isLive()) throw new Error("demo");
-      const raw=await AI.ask(q,ctx2(),{json:true}); const j=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
-      S2.aiProblems=(j.problems||[]).slice(0,3);
-    }catch(e){
-      if(e.code==="bad_code"){ toast("수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요."); $("#lock").disabled=false; $("#mine").disabled=false; return; }
-      S2.aiProblems=["(연습 모드) 학생 수가 줄어 반이 합쳐질 수 있어요.","(연습 모드) 학교 주변 가게와 놀이터가 줄어들 수 있어요.","(연습 모드) 동네에 어린이를 위한 시설이 부족해질 수 있어요."];
-    }
-    show();
-  };
-  if(S2.aiProblems.length) { $("#lock").disabled=true; $("#mine").disabled=true; show(); }
-}
-
-/* ---------- 4단계: 예방 대화 ---------- */
+/* ---------- 예방 카드 그리기 ---------- */
 function drawCard2(cv){
   const c=cv.getContext("2d"), W=cv.width, F='"Malgun Gothic",sans-serif', d=S2.ds, T=S2.target;
   c.fillStyle="#fffdf6"; c.fillRect(0,0,W,cv.height);
@@ -149,34 +113,64 @@ function drawCard2(cv){
   box(425,275,"#fff3d6","🛡️ 미리 막는 방법"); let y=425+92;
   for(let i=0;i<3;i++){ c.fillStyle="#1f2a37"; c.font=`28px ${F}`; y=wrap(c,`${i+1}. ${S2.card.ideas[i]||"…"}`,64,y,W-128,38,1)+8; }
 }
-function lesson2Step4(v){
-  v.innerHTML = `<h1>🛡️ ④ 문제를 미리 막는 방법 찾기</h1><p class="lead">AI 친구와 이야기하며 예방 방법을 찾아 봐요.</p>
-    <div class="mission"><b>이번 시간 미션</b> · 우리가 할 수 있는 일, 학교·친구들과 할 일, 어른들께 부탁할 일을 생각해 봐요.</div>
-    <div class="split"><div class="card"><h2>AI 친구와 이야기해요</h2>
+/* ---------- 3단계: 문제와 해결방안 찾기 ---------- */
+function lesson2Step3(v){
+  const d=S2.ds, T=S2.target;
+  v.innerHTML = `<h1>🧭 ③ 문제와 해결방안 찾아보기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}은(는) ${fmt(S2.guess)}${d.unit}이에요. 이렇게 되면 어떤 일이 생길까요?</p>
+    <div class="mission"><b>이번 시간 미션</b> · ① 먼저 <b>내 생각</b>을 적어요 → ② AI 친구와 이야기하며 <b>문제를 정하고 해결 방법</b>을 찾아요 → ③ <b>한 장 카드</b>로 확정해요.</div>
+    <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="예) 학생이 줄어서 반이 합쳐질 수 있어요.">${esc(S2.myProblems)}</textarea>
+      <div class="row"><button id="lock">내 생각 확정하고 AI 친구와 이야기하기</button></div>
+      <div id="aiprob" style="display:none;margin-top:10px"></div></div>
+    <div class="split" id="work" style="display:none"><div class="card"><h2>2. AI 친구와 이야기해요</h2>
       <div class="chat"><div class="msgs" id="msgs"></div><form class="chatin" id="form"><input type="text" id="inp" placeholder="내 생각을 적어요" autocomplete="off"><button id="send">보내기</button></form></div><p class="small" id="aimode"></p></div>
-    <div class="card"><h2>한 장 카드로 정리해요</h2><h3>가장 걱정되는 문제</h3><textarea id="prob" placeholder="앞으로 생길 문제를 한두 문장으로"></textarea>
+    <div class="card"><h2>3. 한 장 카드로 확정해요</h2><h3>가장 걱정되는 문제</h3><textarea id="prob" placeholder="이야기해서 정한 문제를 한두 문장으로"></textarea>
       <h3>미리 막는 방법 3가지</h3><input type="text" id="i1" placeholder="1. 우리가 할 수 있는 일"><div style="height:6px"></div><input type="text" id="i2" placeholder="2. 학교나 친구들과 함께할 일"><div style="height:6px"></div><input type="text" id="i3" placeholder="3. 어른들께 부탁하고 싶은 일">
       <div class="row"><button class="ghost" id="sum">✨ AI 대화에서 정리해 오기</button><button id="dl">📥 카드 저장 (PNG)</button></div><canvas id="card" width="1280" height="720" style="width:100%;margin-top:12px"></canvas></div></div>
     <div class="row"><button class="ghost" id="back">← 이전</button></div>`;
-  $("#back").onclick=()=>go("2/3");
-  AI.init().then(()=>{ $("#aimode").textContent=AI.isLive()?"":"※ 지금은 연습 모드예요."; });
+  $("#back").onclick=()=>go("2/2");
+  const BAD="수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.";
   const msgs=$("#msgs"), inp=$("#inp"), send=$("#send");
   const add=(cls,t)=>{const el=document.createElement("div");el.className="msg "+cls;el.textContent=t;msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;return el;};
   async function turn(){
     send.disabled=inp.disabled=true; const w=add("ai","생각 중…");
     try{ const r=await AI.ask(S2.chat,ctx2()); S2.chat.push({role:"model",text:r}); w.textContent=r; }
-    catch(e){ console.error(e); w.textContent=e.code==="bad_code"?"수업 코드가 맞지 않아요. 수업 2 ① 단계 위쪽 칸에서 코드를 확인해 주세요.":"앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?"+(/debug=1/.test(location.search)&&e.detail?"\n[오류 정보] "+e.detail:""); S2.chat.pop(); }
+    catch(e){ console.error(e); w.textContent=e.code==="bad_code"?BAD:"앗, 지금은 대답하기 어려워요. 잠시 뒤에 다시 해 볼까요?"+(/debug=1/.test(location.search)&&e.detail?"\n[오류 정보] "+e.detail:""); S2.chat.pop(); }
     send.disabled=inp.disabled=false; inp.focus();
   }
-  if(!S2.chat.length){ S2.chat=[{role:"user",text:"(학생이 위 자료와 자신이 예상한 문제를 바탕으로 예방 방법을 찾으려고 합니다. 먼저 학생이 예상한 문제 중 가장 걱정되는 것이 무엇인지 묻는 첫 질문을 해 주세요.)"}]; turn(); }
-  else S2.chat.slice(1).forEach(m=>add(m.role==="model"?"ai":"me",m.text));
+  const f=S2.card;
+  const draw=()=>drawCard2($("#card"));
+  const showAi=()=>{
+    if(!S2.aiProblems.length) return;
+    $("#aiprob").style.display="block";
+    $("#aiprob").innerHTML=`<h3>🤖 AI도 이런 문제를 예상했어요 <small>(내 생각과 비교해 봐요)</small></h3><div class="reason" style="background:var(--accent2);border-color:#b7d6c3"><ol style="margin:0;padding-left:20px">${S2.aiProblems.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>`;
+  };
+  const open=()=>{
+    $("#lock").disabled=true; $("#mine").disabled=true; showAi(); $("#work").style.display="grid";
+    AI.init().then(()=>{ $("#aimode").textContent=AI.isLive()?"":"※ 지금은 연습 모드예요."; });
+    if(!f.problem&&S2.myProblems) f.problem=S2.myProblems.split(/\r?\n/)[0].slice(0,80);
+    $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]); draw();
+    if(!S2.chat.length){ S2.chat=[{role:"user",text:"(학생이 자신이 예상한 문제를 바탕으로 해결 방법을 찾으려고 합니다. 먼저 학생이 쓴 문제 중 가장 걱정되는 것이 무엇인지, 왜 그런지 묻는 첫 질문을 해 주세요. 답을 알려 주지 말고 질문으로 시작합니다.)"}]; turn(); }
+    else S2.chat.slice(1).forEach(m=>add(m.role==="model"?"ai":"me",m.text));
+  };
+  $("#lock").onclick=async()=>{
+    const t=$("#mine").value.trim(); if(t.length<5){ toast("내 생각을 조금 더 적어 주세요 ✏️"); return; }
+    S2.myProblems=t; $("#lock").disabled=true; $("#mine").disabled=true;
+    const q=[{role:"user",text:`(위 자료를 바탕으로 ${T}년에 우리 동네에 생길 수 있는 문제를 초등학생이 이해할 쉬운 말로 3가지 예상해 주세요. JSON만 답하세요: {"problems":["문제1(40자 이내)","문제2","문제3"]})`}];
+    try{
+      await AI.init();
+      if(!AI.isLive()) throw new Error("demo");
+      const raw=await AI.ask(q,ctx2(),{json:true}); const j=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+      S2.aiProblems=(j.problems||[]).slice(0,3);
+    }catch(e){
+      if(e.code==="bad_code"){ toast(BAD); $("#lock").disabled=false; $("#mine").disabled=false; return; }
+      S2.aiProblems=["(연습 모드) 학생 수가 줄어 반이 합쳐질 수 있어요.","(연습 모드) 학교 주변 가게와 놀이터가 줄어들 수 있어요.","(연습 모드) 동네에 어린이를 위한 시설이 부족해질 수 있어요."];
+    }
+    open();
+  };
   $("#form").onsubmit=e=>{ e.preventDefault(); const t=inp.value.trim(); if(!t) return;
     if(BAD_WORDS.test(t)){ add("note","우리 동네 이야기로 돌아가 볼까요? 고운 말을 써 주세요 🙂"); inp.value=""; return; }
     if(t.length>300){ add("note","조금 더 짧게 써 줄래요? (300자 이내)"); return; }
     add("me",t); S2.chat.push({role:"user",text:t}); inp.value=""; turn(); };
-  const f=S2.card; if(!f.problem&&S2.myProblems) f.problem=S2.myProblems.split(/\r?\n/)[0].slice(0,80);
-  $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]);
-  const draw=()=>drawCard2($("#card")); draw();
   $("#prob").oninput=e=>{f.problem=e.target.value;draw()}; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).oninput=e=>{f.ideas[i]=e.target.value;draw()});
   $("#sum").onclick=async()=>{
     await AI.init(); if(S2.chat.length<3){ toast("먼저 AI 친구와 조금 이야기해 봐요!"); return; }
@@ -186,15 +180,15 @@ function lesson2Step4(v){
       const j=JSON.parse((await AI.ask(q,ctx2(),{json:true})).match(/\{[\s\S]*\}/)[0]);
       f.problem=j.problem||f.problem; f.ideas=(j.ideas||[]).slice(0,3); while(f.ideas.length<3) f.ideas.push("");
       $("#prob").value=f.problem; ["i1","i2","i3"].forEach((id,i)=>$("#"+id).value=f.ideas[i]); draw(); toast("정리해 왔어요! 내 생각대로 고쳐 보세요 ✏️");
-    }catch(e){ console.error(e); toast(e.code==="bad_code"?"수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.":"정리하지 못했어요. 직접 적어 볼까요?"); }
+    }catch(e){ console.error(e); toast(e.code==="bad_code"?BAD:"정리하지 못했어요. 직접 적어 볼까요?"); }
     $("#sum").disabled=false;
   };
   $("#dl").onclick=()=>{ draw(); const a=document.createElement("a"); a.download=`예방카드_${S.group||"우리모둠"}.png`; a.href=$("#card").toDataURL("image/png"); a.click(); };
+  if(S2.myProblems && S2.aiProblems.length) open();
 }
 
 L2.steps = [
   {name:"데이터 고르기", render:lesson2Step1, ok:()=>true},
   {name:"숫자 예상", render:lesson2Step2, ok:()=>!!S2.ds, need:"먼저 ① 단계에서 데이터를 골라 주세요."},
-  {name:"문제 예상", render:lesson2Step3, ok:()=>!!S2.ds && S2.guess!=null, need:"먼저 ② 단계에서 내 예상을 확정해 주세요."},
-  {name:"예방 대화", render:lesson2Step4, ok:()=>!!S2.ds && S2.guess!=null && !!S2.reflect.trim(), need:"먼저 ③ 단계에서 비교한 내용을 적어 주세요."},
+  {name:"문제와 해결방안", render:lesson2Step3, ok:()=>!!S2.ds && S2.guess!=null, need:"먼저 ② 단계에서 내 예상을 확정해 주세요."},
 ];
