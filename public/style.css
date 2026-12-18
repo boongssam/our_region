@@ -82,3 +82,8 @@ canvas{max-width:100%;border:1px solid var(--line);border-radius:10px;background
 button.dsc{background:#fff;border:2px solid var(--line);border-radius:14px;color:var(--ink)}
 button.dsc:hover{border-color:var(--accent);filter:none}
 button.dsc.sel{border-color:var(--accent);background:var(--accent2)}
+
+/* 그래프 크게 보기 */
+.bigchart{position:fixed;inset:0;z-index:1000;margin:0;border-radius:0;overflow:auto;background:#fff;padding:14px 18px}
+.bigchart .chartbox{height:calc(100vh - 120px);min-height:320px}
+body.noscroll{overflow:hidden}

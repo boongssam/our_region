@@ -54,16 +54,18 @@ async function lesson2Step1(v){
 /* ---------- 2단계: 숫자 예상 ---------- */
 let chart2;
 function lesson2Step2(v){
+  document.body.classList.remove("noscroll");
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
     <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 컴퓨터 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
-    <div class="card"><div class="chartbox"><canvas id="c"></canvas></div></div>
+    <div class="card" id="chartcard"><div class="row" style="margin:0 0 6px;justify-content:flex-end"><button class="ghost" id="big" type="button">🔍 크게 보기</button></div><div class="chartbox" id="cbox"><canvas id="c"></canvas></div><p class="small" id="bighint" style="display:none">그래프 위의 점을 누르거나 갖다 대면 숫자가 보여요.</p></div>
     <div class="card"><h2>1. 내 예상은?</h2>
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
       <button id="lock">내 예상 확정하기</button></div><p class="small">앞 그래프의 흐름을 보고 생각해 보세요. 늘어날까요, 줄어들까요? 얼마나 빨리요?</p></div>
     <div class="card" id="cmp" style="display:none"></div>
     <div class="row"><button class="ghost" id="back">← 이전</button><button id="next" disabled>다음: 문제 예상하기 →</button></div>`;
   $("#back").onclick=()=>go("2/1"); $("#next").onclick=()=>go("2/3");
+  $("#big").onclick=()=>{ const on=$("#chartcard").classList.toggle("bigchart"); document.body.classList.toggle("noscroll",on); $("#big").textContent=on?"✖ 작게 보기":"🔍 크게 보기"; $("#bighint").style.display=on?"block":"none"; if(chart2) setTimeout(()=>chart2.resize(),50); };
   const labels=[]; for(let y=first.year;y<=T;y++) labels.push(y);
   const past=labels.map(y=>{const r=S2.rows.find(x=>x.year===y);return r?r.value:null});
   const draw=()=>{
@@ -80,15 +82,8 @@ function lesson2Step2(v){
     $("#cmp").style.display="block";
     $("#cmp").innerHTML=`<h2>2. 컴퓨터 예측과 비교</h2>
       <div class="stats"><div class="stat"><b>${fmt(S2.guess)}</b>내 예상 (${T}년)</div><div class="stat"><b>${fmt(m)}</b>컴퓨터 예측 (${T}년)</div><div class="stat"><b>${diff>=0?"+":"-"}${fmt(Math.abs(diff))}</b>차이</div></div>
-      <p><b>${verdict}</b></p><p class="small">컴퓨터 예측은 지난 ${S2.rows.length}년의 변화를 <u>곧은 선으로 이어서</u> 계산한 거예요. 실제로는 정책이나 아파트 건설 같은 일로 달라질 수 있어요.</p>
-      <div class="row"><button class="ghost" id="why">🤖 AI 친구에게 왜 그런지 물어보기</button></div><div id="exp" class="reason" style="display:${S2.aiExplain?"block":"none"};margin-top:10px;white-space:pre-wrap">${esc(S2.aiExplain)}</div>`;
+      <p><b>${verdict}</b></p><p class="small">컴퓨터 예측은 지난 ${S2.rows.length}년의 변화를 <u>곧은 선으로 이어서</u> 계산한 거예요. 실제로는 정책이나 아파트 건설 같은 일로 달라질 수 있어요.</p>`;
     $("#next").disabled=false; renderSteps();
-    $("#why").onclick=async()=>{
-      $("#why").disabled=true; $("#exp").style.display="block"; $("#exp").textContent="생각 중…";
-      try{ const t=await AI.ask([{role:"user",text:`(학생에게 위 숫자 변화가 왜 일어났을지, 그리고 ${T}년 예측이 왜 이런 값이 나왔는지 초등학생 눈높이로 4문장 안에 설명해 주세요. 마지막에 "그렇다면 우리 동네에는 어떤 일이 생길까요?"라고 질문하세요.)`}],ctx2()); S2.aiExplain=t; $("#exp").textContent=t; }
-      catch(e){ $("#exp").textContent=e.code==="bad_code"?"수업 코드가 비어 있거나 맞지 않아요. ① 단계 위쪽 칸에 선생님이 알려 준 코드를 넣어 주세요.":"앗, 지금은 대답하기 어려워요."+(/debug=1/.test(location.search)?"\n[오류 정보] "+(e.detail||e.message):""); }
-      $("#why").disabled=false;
-    };
   };
   $("#lock").onclick=()=>{
     const g=Number($("#guess").value); if(!$("#guess").value||isNaN(g)||g<0){ toast("숫자를 적어 주세요 ✏️"); return; }
