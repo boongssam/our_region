@@ -43,7 +43,7 @@ async function lesson2Step1(v){
   $$(".dsc").forEach(b=>b.onclick=async()=>{
     const d=m.datasets.find(x=>x.id===b.dataset.id);
     const rows=parseCsv(await (await fetch("data/"+d.file)).text());
-    Object.assign(S2,{ds:d,rows,guess:null,model:linfit(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
+    Object.assign(S2,{ds:d,rows,guess:null,showModel:false,model:linfit(rows,d.decimals||0),target:rows[rows.length-1].year+10,aiExplain:"",myProblems:"",aiProblems:[],reflect:"",chat:[],card:{problem:"",ideas:["","",""]}});
     $$(".dsc").forEach(x=>x.classList.toggle("sel",x===b)); $("#next").disabled=false; renderSteps();
   });
   $("#next").onclick=()=>go("2/2");
@@ -54,7 +54,7 @@ let chart2;
 function lesson2Step2(v){
   const d=S2.ds, last=S2.rows[S2.rows.length-1], first=S2.rows[0], T=S2.target;
   v.innerHTML = `<h1>📈 ② ${T}년 숫자 예상하기</h1><p class="lead">${esc(d.title)}: ${first.year}년 ${fmt(first.value)}${d.unit} → ${last.year}년 ${fmt(last.value)}${d.unit}</p>
-    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 그다음 컴퓨터 예측과 비교해 봐요.</div>${sourceBanner()}
+    <div class="mission"><b>이번 시간 미션</b> · 그래프를 보고 <b>${T}년</b>에는 몇 ${d.unit}이 될지 먼저 내 생각을 적어요. 내 예상을 확정한 뒤에 컴퓨터 예측을 열어서 비교해 봐요.</div>${sourceBanner()}
     <div class="card"><div class="chartbox"><canvas id="c"></canvas></div></div>
     <div class="card"><h2>1. 내 예상은?</h2>
       <div class="row" style="margin-top:0"><b>${T}년</b><input type="number" step="any" id="guess" style="width:160px;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px" value="${S2.guess??""}" placeholder="숫자"> <b>${d.unit}</b>
@@ -90,15 +90,23 @@ function lesson2Step2(v){
   };
   $("#lock").onclick=()=>{
     const g=Number($("#guess").value); if(!$("#guess").value||isNaN(g)||g<0){ toast("숫자를 적어 주세요 ✏️"); return; }
-    S2.guess=g; S2.showModel=true; draw(); showCmp();
+    S2.guess=g; S2.showModel=false; draw(); askCmp();
   };
-  draw(); if(S2.guess!=null){ S2.showModel=true; draw(); showCmp(); }
+  const askCmp=()=>{
+    $("#cmp").style.display="block";
+    $("#cmp").innerHTML=`<h2>2. 컴퓨터 예측과 비교</h2><p>내 예상 <b>${fmt(S2.guess)}${d.unit}</b>을(를) 적었어요. 👍 내 생각이 정리되면 컴퓨터 예측을 열어서 비교해 봐요.</p>
+      <div class="row"><button id="reveal">🤖 컴퓨터 예측 열어 보기</button><button class="ghost" id="redo">✏️ 내 예상 고치기</button></div>`;
+    $("#next").disabled=true; renderSteps();
+    $("#reveal").onclick=()=>{ S2.showModel=true; draw(); showCmp(); };
+    $("#redo").onclick=()=>{ S2.guess=null; $("#cmp").style.display="none"; draw(); $("#guess").focus(); renderSteps(); };
+  };
+  draw(); if(S2.guess!=null){ if(S2.showModel){ draw(); showCmp(); } else askCmp(); }
 }
 
 /* ---------- 3단계: 문제 예상 ---------- */
 function lesson2Step3(v){
   const d=S2.ds, T=S2.target;
-  v.innerHTML = `<h1>🤔 ③ ${T}년, 우리 동네에 생길 문제 예상하기</h1><p class="lead">${esc(d.title)}이(가) ${fmt(S2.model.at(T))}${d.unit}(예측)이 되면 어떤 일이 생길까요?</p>
+  v.innerHTML = `<h1>🤔 ③ ${T}년, 우리 동네에 생길 문제 예상하기</h1><p class="lead">내가 예상한 ${T}년의 ${esc(d.title)}은(는) ${fmt(S2.guess)}${d.unit}이에요. 이렇게 되면 어떤 일이 생길까요?</p>
     <div class="mission"><b>이번 시간 미션</b> · 먼저 <b>내 생각</b>을 적고, 그다음 AI 친구가 예상한 문제와 비교해 봐요.</div>
     <div class="card"><h2>1. 내가 예상한 문제</h2><textarea id="mine" placeholder="예) 학생이 줄어서 반이 합쳐질 수 있어요.">${esc(S2.myProblems)}</textarea>
       <div class="row"><button id="lock">내 생각 확정하고 AI 생각 보기</button></div></div>
@@ -138,7 +146,7 @@ function drawCard2(cv){
   c.font=`26px ${F}`; c.textAlign="right"; c.fillText(S.group||"우리 모둠",W-40,62); c.textAlign="left";
   const box=(y,h,col,t)=>{ c.fillStyle=col; c.beginPath(); c.roundRect(40,y,W-80,h,18); c.fill(); c.fillStyle="#1f2a37"; c.font=`bold 30px ${F}`; c.fillText(t,64,y+46); c.font=`28px ${F}`; };
   box(120,105,"#e6eefb","📊 우리가 본 숫자");
-  c.font=`26px ${F}`; wrap(c,`${d.title}: ${S2.rows[S2.rows.length-1].year}년 ${fmt(S2.rows[S2.rows.length-1].value)}${d.unit} → ${T}년 ${fmt(S2.model.at(T))}${d.unit} 예상`,64,120+86,W-128,32,1);
+  c.font=`26px ${F}`; wrap(c,`${d.title}: ${S2.rows[S2.rows.length-1].year}년 ${fmt(S2.rows[S2.rows.length-1].value)}${d.unit} → ${T}년 ${fmt(S2.guess)}${d.unit} (내 예상)`,64,120+86,W-128,32,1);
   box(240,170,"#e8f3ec","⚠️ 앞으로 생길 수 있는 문제"); wrap(c,S2.card.problem||"(문제를 적어 주세요)",64,240+90,W-128,40,3);
   box(425,275,"#fff3d6","🛡️ 미리 막는 방법"); let y=425+92;
   for(let i=0;i<3;i++){ c.fillStyle="#1f2a37"; c.font=`28px ${F}`; y=wrap(c,`${i+1}. ${S2.card.ideas[i]||"…"}`,64,y,W-128,38,1)+8; }
